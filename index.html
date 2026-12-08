@@ -61,6 +61,7 @@
     #splash-screen.hidden {
       opacity: 0;
       visibility: hidden;
+      pointer-events: none;
     }
 
     .brand-logo {
@@ -572,15 +573,29 @@
   </div>
 
   <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      tg.setHeaderColor('#090611');
-      tg.setBackgroundColor('#090611');
+    function hideSplash() {
+      const splash = document.getElementById("splash-screen");
+      if (splash) splash.classList.add("hidden");
     }
 
-    const tgUser = tg?.initDataUnsafe?.user || { first_name: "Trader", id: "LocalDemo", username: "usuario" };
+    setTimeout(hideSplash, 1600);
+    window.addEventListener("load", () => setTimeout(hideSplash, 600));
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        tg.setHeaderColor("#090611");
+        tg.setBackgroundColor("#090611");
+      } catch (e) {}
+    }
+
+    const tgUser = tg?.initDataUnsafe?.user || {
+      first_name: "Trader",
+      id: "LocalDemo",
+      username: "usuario"
+    };
 
     const ASSETS = [
       { id: "EURUSD_OTC", symbol: "EUR/USD OTC", cat: "OTC", price: 1.08452, decimals: 5 },
@@ -618,35 +633,46 @@
       asset.price = p;
     });
 
+    function safeLoadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
     let state = {
       category: "OTC",
       selectedId: "EURUSD_OTC",
       timeframe: "3 min",
       search: "",
-      favorites: JSON.parse(localStorage.getItem("sig_favs") || '["BTCUSDT","EURUSD_OTC"]'),
-      history: JSON.parse(localStorage.getItem("sig_hist") || "[]")
+      favorites: safeLoadJSON("sig_favs", ["BTCUSDT", "EURUSD_OTC"]),
+      history: safeLoadJSON("sig_hist", [])
     };
 
     const streams = ASSETS.filter(a => a.binance).map(a => `${a.binance}@trade`).join("/");
-    try {
-      const ws = new WebSocket(`wss://stream.binance.com:9443/stream?streams=${streams}`);
-      ws.onmessage = (event) => {
-        const msg = JSON.parse(event.data);
-        if (!msg.data) return;
-        const sym = msg.data.s;
-        const newPrice = parseFloat(msg.data.p);
-        const asset = ASSETS.find(a => a.id === sym);
-        if (asset) {
-          asset.price = newPrice;
-          const last = asset.candles[asset.candles.length - 1];
-          last.close = newPrice;
-          last.high = Math.max(last.high, newPrice);
-          last.low = Math.min(last.low, newPrice);
-          updateCardDOM(asset);
-        }
-      };
-    } catch (e) {
-      console.warn("WebSocket en modo respaldo local");
+    if (streams) {
+      try {
+        const ws = new WebSocket(`wss://stream.binance.com:9443/stream?streams=${streams}`);
+        ws.onmessage = (event) => {
+          const msg = JSON.parse(event.data);
+          if (!msg.data) return;
+          const sym = msg.data.s;
+          const newPrice = parseFloat(msg.data.p);
+          const asset = ASSETS.find(a => a.id === sym);
+          if (asset && !Number.isNaN(newPrice)) {
+            asset.price = newPrice;
+            const last = asset.candles[asset.candles.length - 1];
+            last.close = newPrice;
+            last.high = Math.max(last.high, newPrice);
+            last.low = Math.min(last.low, newPrice);
+            updateCardDOM(asset);
+          }
+        };
+      } catch (e) {
+        console.warn("WebSocket en modo respaldo local");
+      }
     }
 
     setInterval(() => {
@@ -671,6 +697,89 @@
       });
     }, 6000);
 
+    function formatPrice(val, dec) {
+      return val.toLocaleString("es-ES", {
+        minimumFractionDigits: dec,
+        maximumFractionDigits: dec
+      });
+    }
+
+    function updateAnalyzeLabel() {
+      const selected = ASSETS.find(a => a.id === state.selectedId) || ASSETS[0];
+      const label = document.getElementById("analyze-label");
+      if (label) label.textContent = `Analizar ${selected.symbol}`;
+    }
+
+    function selectAsset(id) {
+      state.selectedId = id;
+      document.querySelectorAll(".asset-card").forEach(card => {
+        card.classList.toggle("selected", card.dataset.id === id);
+      });
+      updateAnalyzeLabel();
+    }
+
+    function toggleFav(event, id) {
+      event.stopPropagation();
+      const idx = state.favorites.indexOf(id);
+      if (idx >= 0) {
+        state.favorites.splice(idx, 1);
+      } else {
+        state.favorites.push(id);
+      }
+      localStorage.setItem("sig_favs", JSON.stringify(state.favorites));
+      renderGrid();
+    }
+
+    function updateCardDOM(asset) {
+      const priceEl = document.getElementById(`price-${asset.id}`);
+      if (priceEl) priceEl.textContent = formatPrice(asset.price, asset.decimals);
+      drawCandles(asset);
+    }
+
+    function drawCandles(asset) {
+      const canvas = document.getElementById(`chart-${asset.id}`);
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const candles = asset.candles.slice(-22);
+      if (!candles.length) return;
+
+      let minP = Infinity;
+      let maxP = -Infinity;
+      candles.forEach(c => {
+        if (c.low < minP) minP = c.low;
+        if (c.high > maxP) maxP = c.high;
+      });
+      const range = maxP - minP || 1;
+      const step = w / candles.length;
+      const bodyW = Math.max(2, step * 0.55);
+
+      candles.forEach((c, i) => {
+        const x = i * step + step / 2;
+        const yHigh = h - ((c.high - minP) / range) * (h - 6) - 3;
+        const yLow = h - ((c.low - minP) / range) * (h - 6) - 3;
+        const yOpen = h - ((c.open - minP) / range) * (h - 6) - 3;
+        const yClose = h - ((c.close - minP) / range) * (h - 6) - 3;
+        const isBull = c.close >= c.open;
+        const color = isBull ? "#10b981" : "#ef4444";
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, yHigh);
+        ctx.lineTo(x, yLow);
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        const top = Math.min(yOpen, yClose);
+        const height = Math.max(2, Math.abs(yClose - yOpen));
+        ctx.fillRect(x - bodyW / 2, top, bodyW, height);
+      });
+    }
+
     function renderGrid() {
       const grid = document.getElementById("assets-grid");
       const filtered = ASSETS.filter(a => {
@@ -679,6 +788,11 @@
         if (state.category === "Favoritos") return state.favorites.includes(a.id);
         return a.cat === state.category;
       });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:24px;font-size:0.88rem;">No hay activos en esta vista.</div>`;
+        return;
+      }
 
       grid.innerHTML = filtered.map(a => {
         const isSel = a.id === state.selectedId;
@@ -706,12 +820,115 @@
       filtered.forEach(drawCandles);
     }
 
-    function formatPrice(val, dec) {
-      return val.toLocaleString("es-ES", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    document.getElementById("category-bar").addEventListener("click", (e) => {
+      const pill = e.target.closest(".cat-pill");
+      if (!pill) return;
+      document.querySelectorAll(".cat-pill").forEach(p => p.classList.remove("active"));
+      pill.classList.add("active");
+      state.category = pill.dataset.cat;
+      renderGrid();
+    });
+
+    document.getElementById("btn-toggle-search").addEventListener("click", () => {
+      const box = document.getElementById("search-box");
+      box.classList.toggle("open");
+      if (box.classList.contains("open")) {
+        document.getElementById("search-input").focus();
+      }
+    });
+
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      state.search = e.target.value.trim();
+      renderGrid();
+    });
+
+    document.getElementById("timeframe-row").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tf-btn");
+      if (!btn) return;
+      document.querySelectorAll(".tf-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.timeframe = btn.dataset.tf;
+    });
+
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      if (modal) modal.classList.add("open");
     }
 
-    function drawCandles(asset) {
-      const canvas = document.getElementById(`chart-${asset.id}`);
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const w = canvas.width2
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      if (modal) modal.classList.remove("open");
+    }
+
+    document.getElementById("analyze-btn").addEventListener("click", () => {
+      const asset = ASSETS.find(a => a.id === state.selectedId) || ASSETS[0];
+      const recent = asset.candles.slice(-5);
+      const avgMove = recent.reduce((acc, c) => acc + (c.close - c.open), 0);
+      const isBuy = avgMove >= 0 ? Math.random() < 0.62 : Math.random() < 0.38;
+      const dirText = isBuy ? "COMPRA (CALL)" : "VENTA (PUT)";
+      const prob = (76 + Math.floor(Math.random() * 17)) + "%";
+      const nowTime = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+
+      document.getElementById("res-asset-title").textContent = `${asset.symbol} • ${state.timeframe}`;
+      document.getElementById("res-content").innerHTML = `
+        <div style="font-size:0.8rem;color:var(--text-muted);">Señal Estimada</div>
+        <div class="signal-dir ${isBuy ? "buy" : "sell"}">${dirText}</div>
+        <div style="font-size:0.82rem;color:#cbd5e1;">Precio ref: <strong>${formatPrice(asset.price, asset.decimals)}</strong></div>
+        <div class="signal-meta">
+          <div class="meta-item"><span>Probabilidad</span><strong>${prob}</strong></div>
+          <div class="meta-item"><span>Expiración</span><strong>${state.timeframe}</strong></div>
+          <div class="meta-item"><span>Hora</span><strong>${nowTime}</strong></div>
+        </div>
+      `;
+
+      state.history.unshift({
+        symbol: asset.symbol,
+        tf: state.timeframe,
+        dir: isBuy ? "COMPRA" : "VENTA",
+        isBuy,
+        prob,
+        time: nowTime
+      });
+      state.history = state.history.slice(0, 30);
+      localStorage.setItem("sig_hist", JSON.stringify(state.history));
+
+      openModal("result-modal");
+    });
+
+    document.getElementById("btn-history").addEventListener("click", () => {
+      const list = document.getElementById("history-list");
+      if (!state.history.length) {
+        list.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:18px;font-size:0.85rem;">Aún no has generado señales.</div>`;
+      } else {
+        list.innerHTML = state.history.map(item => `
+          <div class="history-item">
+            <div>
+              <strong>${item.symbol}</strong>
+              <div style="font-size:0.74rem;color:var(--text-muted);">${item.tf} • ${item.time}</div>
+            </div>
+            <div style="text-align:right;">
+              <span class="${item.isBuy ? "badge-buy" : "badge-sell"}">${item.dir}</span>
+              <div style="font-size:0.74rem;color:var(--text-muted);">${item.prob}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+      openModal("history-modal");
+    });
+
+    document.getElementById("btn-profile").addEventListener("click", () => {
+      document.getElementById("profile-info").innerHTML = `
+        <div><strong>Nombre:</strong> ${tgUser.first_name || "Trader"}</div>
+        <div><strong>Usuario:</strong> @${tgUser.username || "sin_usuario"}</div>
+        <div><strong>ID:</strong> ${tgUser.id || "N/A"}</div>
+        <div><strong>Plan:</strong> Uso libre</div>
+      `;
+      openModal("profile-modal");
+    });
+
+    updateAnalyzeLabel();
+    renderGrid();
+    setTimeout(hideSplash, 450);
+  </script>
+</body>
+</html>
