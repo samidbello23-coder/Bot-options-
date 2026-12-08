@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Signal IA - Telegram Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-primary: #090611;
+      --bg-card: #130e22;
+      --bg-card-active: #1d1536;
+      --bg-pill: #18122b;
+      --border-subtle: rgba(168, 85, 247, 0.16);
+      --border-active: #9333ea;
+      --accent: #8b5cf6;
+      --accent-bright: #a855f7;
+      --accent-gradient: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 145px;
+    }
+
+    #particles-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.55;
+    }
+
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-primary);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .brand-logo {
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .brand-logo span {
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .dots {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #3b2d63;
+      animation: pulseDot 1.2s infinite ease-in-out;
+    }
+
+    .dots span:nth-child(2) { animation-delay: 0.2s; }
+    .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes pulseDot {
+      0%, 100% { background: #3b2d63; transform: scale(1); }
+      50% { background: var(--accent-bright); transform: scale(1.25); }
+    }
+
+    .app-container {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px 14px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    header .brand-logo {
+      font-size: 1.65rem;
+    }
+
+    .top-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--bg-pill);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+      border-color: var(--border-active);
+      color: #fff;
+    }
+
+    .category-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .category-bar::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      padding: 8px 15px;
+      border-radius: 20px;
+      background: var(--bg-pill);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .cat-pill.active {
+      background: var(--accent-gradient);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+    }
+
+    .search-box {
+      display: none;
+      margin-bottom: 12px;
+    }
+
+    .search-box.open { display: block; }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-active);
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .assets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .asset-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 11px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .asset-card.selected {
+      background: var(--bg-card-active);
+      border-color: var(--border-active);
+      box-shadow: 0 0 16px rgba(147, 51, 234, 0.28);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .asset-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      max-width: 72%;
+    }
+
+    .asset-title span.name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .asset-badge {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(139, 92, 246, 0.2);
+      color: var(--accent-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      flex-shrink: 0;
+    }
+
+    .card-right-icons {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+    }
+
+    .fav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .fav-btn.active {
+      color: #facc15;
+    }
+
+    .asset-price {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 6px;
+    }
+
+    .mini-chart {
+      width: 100%;
+      height: 46px;
+      display: block;
+    }
+
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      background: linear-gradient(to top, #090611 78%, rgba(9, 6, 17, 0));
+      padding: 10px 14px 16px;
+    }
+
+    .dock-inner {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .timeframe-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 8px;
+    }
+
+    .tf-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 2px;
+      border-radius: 10px;
+      cursor: pointer;
+      line-height: 1.15;
+      transition: 0.2s;
+    }
+
+    .tf-btn.active {
+      background: var(--accent-gradient);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(139, 92, 246, 0.4);
+    }
+
+    .quota-banner {
+      background: rgba(24, 18, 43, 0.95);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 7px 12px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .analyze-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 26px;
+      border: none;
+      background: var(--accent-gradient);
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+      transition: 0.2s;
+    }
+
+    .analyze-btn:disabled {
+      background: #281f42;
+      color: #6b5b95;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .analyze-btn:not(:disabled):active {
+      transform: scale(0.98);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 2, 10, 0.82);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: #140f24;
+      border: 1px solid var(--border-active);
+      border-radius: 20px;
+      padding: 20px;
+      animation: popIn 0.25s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .close-modal {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    .signal-box {
+      text-align: center;
+      padding: 16px;
+      border-radius: 14px;
+      background: #0d0919;
+      margin-bottom: 14px;
+    }
+
+    .signal-dir {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      margin: 6px 0;
+    }
+
+    .signal-dir.buy { color: var(--green); }
+    .signal-dir.sell { color: var(--red); }
+
+    .signal-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.78rem;
+    }
+
+    .meta-item {
+      background: #18122b;
+      padding: 8px 6px;
+      border-radius: 10px;
+    }
+
+    .meta-item span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      margin-bottom: 2px;
+    }
+
+    .history-list {
+      max-height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0d0919;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+    }
+
+    .badge-buy { color: var(--green); font-weight: 700; }
+    .badge-sell { color: var(--red); font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <canvas id="particles-canvas"></canvas>
+
+  <div id="splash-screen">
+    <div class="brand-logo">SIGNAL <span>IA</span></div>
+    <div class="dots"><span></span><span></span><span></span></div>
+  </div>
+
+  <div class="app-container">
+    <header>
+      <div class="brand-logo">SIGNAL <span>IA</span></div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btn-history" title="Historial de señales">🕒</button>
+        <button class="icon-btn" id="btn-profile" title="Perfil">👤</button>
+      </div>
+    </header>
+
+    <div class="category-bar" id="category-bar">
+      <button class="cat-pill active" data-cat="OTC">OTC</button>
+      <button class="cat-pill" data-cat="Cripto">Cripto</button>
+      <button class="cat-pill" data-cat="Índices">Índices</button>
+      <button class="cat-pill" data-cat="Materias">Materias</button>
+      <button class="cat-pill" data-cat="Favoritos">★</button>
+      <button class="icon-btn" id="btn-toggle-search" style="width:36px;height:36px;border-radius:50%;flex-shrink:0;">🔍</button>
+    </div>
+
+    <div class="search-box" id="search-box">
+      <input type="text" id="search-input" placeholder="Buscar activo (ej. BTCUSD, ^DJI, EURUSD)..." />
+    </div>
+
+    <div class="assets-grid" id="assets-grid"></div>
+  </div>
+
+  <div class="bottom-dock">
+    <div class="dock-inner">
+      <div class="timeframe-row" id="timeframe-row">
+        <button class="tf-btn" data-tf="15 s">15<br>s</button>
+        <button class="tf-btn" data-tf="30 s">30<br>s</button>
+        <button class="tf-btn" data-tf="1 min">1<br>min</button>
+        <button class="tf-btn active" data-tf="3 min">3<br>min</button>
+        <button class="tf-btn" data-tf="5 min">5<br>min</button>
+        <button class="tf-btn" data-tf="15 min">15<br>min</button>
+      </div>
+
+      <div class="quota-banner" id="quota-banner">
+        Modo: <strong>Uso libre</strong> • Señales ilimitadas
+      </div>
+
+      <button class="analyze-btn" id="analyze-btn">
+        ⚡ <span id="analyze-label">Analizar EUR/USD OTC</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="result-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" id="res-asset-title">Análisis IA</div>
+        <button class="close-modal" onclick="closeModal('result-modal')">✕</button>
+      </div>
+      <div class="signal-box" id="res-content"></div>
+      <button class="analyze-btn" onclick="closeModal('result-modal')">Entendido</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="history-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Historial de Señales</div>
+        <button class="close-modal" onclick="closeModal('history-modal')">✕</button>
+      </div>
+      <div class="history-list" id="history-list"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="profile-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Cuenta Telegram</div>
+        <button class="close-modal" onclick="closeModal('profile-modal')">✕</button>
+      </div>
+      <div class="signal-box" id="profile-info" style="text-align:left;font-size:0.88rem;line-height:1.6;"></div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      tg.setHeaderColor('#090611');
+      tg.setBackgroundColor('#090611');
+    }
+
+    const tgUser = tg?.initDataUnsafe?.user || { first_name: "Trader", id: "LocalDemo", username: "usuario" };
+
+    const ASSETS = [
+      { id: "EURUSD_OTC", symbol: "EUR/USD OTC", cat: "OTC", price: 1.08452, decimals: 5 },
+      { id: "GBPUSD_OTC", symbol: "GBP/USD OTC", cat: "OTC", price: 1.26730, decimals: 5 },
+      { id: "USDJPY_OTC", symbol: "USD/JPY OTC", cat: "OTC", price: 154.320, decimals: 3 },
+      { id: "DJI_OTC",    symbol: "^DJI OTC",    cat: "OTC", price: 50818.15, decimals: 2 },
+      { id: "FCHI_OTC",   symbol: "^FCHI OTC",   cat: "OTC", price: 8843.39, decimals: 2 },
+      { id: "FTSE_OTC",   symbol: "^FTSE OTC",   cat: "OTC", price: 11211.45, decimals: 2 },
+      { id: "BTCUSDT", symbol: "BTCUSD", cat: "Cripto", price: 96420.50, decimals: 2, binance: "btcusdt" },
+      { id: "ETHUSDT", symbol: "ETHUSD", cat: "Cripto", price: 3412.80,  decimals: 2, binance: "ethusdt" },
+      { id: "SOLUSDT", symbol: "SOLUSD", cat: "Cripto", price: 215.40,   decimals: 2, binance: "solusdt" },
+      { id: "XRPUSDT", symbol: "XRPUSD", cat: "Cripto", price: 2.4180,   decimals: 4, binance: "xrpusdt" },
+      { id: "DJI",   symbol: "^DJI",   cat: "Índices", price: 50370.50, decimals: 2 },
+      { id: "GSPC",  symbol: "^GSPC",  cat: "Índices", price: 7212.20,  decimals: 2 },
+      { id: "NDX",   symbol: "^NDX",   cat: "Índices", price: 22410.80, decimals: 2 },
+      { id: "GDAXI", symbol: "^GDAXI", cat: "Índices", price: 25502.06, decimals: 2 },
+      { id: "XAUUSD", symbol: "XAU/USD (Oro)",   cat: "Materias", price: 2745.60, decimals: 2 },
+      { id: "XAGUSD", symbol: "XAG/USD (Plata)", cat: "Materias", price: 31.85,   decimals: 3 },
+      { id: "USOIL",  symbol: "WTI Crudo",       cat: "Materias", price: 71.42,   decimals: 2 },
+      { id: "NATGAS", symbol: "Gas Natural",     cat: "Materias", price: 3.124,   decimals: 3 }
+    ];
+
+    ASSETS.forEach(asset => {
+      asset.candles = [];
+      let p = asset.price;
+      for (let i = 0; i < 30; i++) {
+        const vol = p * 0.0012;
+        const open = p;
+        const close = open + (Math.random() - 0.49) * vol;
+        const high = Math.max(open, close) + Math.random() * vol * 0.6;
+        const low = Math.min(open, close) - Math.random() * vol * 0.6;
+        asset.candles.push({ open, high, low, close });
+        p = close;
+      }
+      asset.price = p;
+    });
+
+    let state = {
+      category: "OTC",
+      selectedId: "EURUSD_OTC",
+      timeframe: "3 min",
+      search: "",
+      favorites: JSON.parse(localStorage.getItem("sig_favs") || '["BTCUSDT","EURUSD_OTC"]'),
+      history: JSON.parse(localStorage.getItem("sig_hist") || "[]")
+    };
+
+    const streams = ASSETS.filter(a => a.binance).map(a => `${a.binance}@trade`).join("/");
+    try {
+      const ws = new WebSocket(`wss://stream.binance.com:9443/stream?streams=${streams}`);
+      ws.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+        if (!msg.data) return;
+        const sym = msg.data.s;
+        const newPrice = parseFloat(msg.data.p);
+        const asset = ASSETS.find(a => a.id === sym);
+        if (asset) {
+          asset.price = newPrice;
+          const last = asset.candles[asset.candles.length - 1];
+          last.close = newPrice;
+          last.high = Math.max(last.high, newPrice);
+          last.low = Math.min(last.low, newPrice);
+          updateCardDOM(asset);
+        }
+      };
+    } catch (e) {
+      console.warn("WebSocket en modo respaldo local");
+    }
+
+    setInterval(() => {
+      ASSETS.forEach(asset => {
+        if (!asset.binance) {
+          const delta = (Math.random() - 0.495) * (asset.price * 0.00045);
+          asset.price += delta;
+          const last = asset.candles[asset.candles.length - 1];
+          last.close = asset.price;
+          last.high = Math.max(last.high, asset.price);
+          last.low = Math.min(last.low, asset.price);
+          updateCardDOM(asset);
+        }
+      });
+    }, 1400);
+
+    setInterval(() => {
+      ASSETS.forEach(asset => {
+        const prev = asset.candles[asset.candles.length - 1].close;
+        asset.candles.push({ open: prev, high: prev, low: prev, close: prev });
+        if (asset.candles.length > 40) asset.candles.shift();
+      });
+    }, 6000);
+
+    function renderGrid() {
+      const grid = document.getElementById("assets-grid");
+      const filtered = ASSETS.filter(a => {
+        const matchSearch = a.symbol.toLowerCase().includes(state.search.toLowerCase());
+        if (!matchSearch) return false;
+        if (state.category === "Favoritos") return state.favorites.includes(a.id);
+        return a.cat === state.category;
+      });
+
+      grid.innerHTML = filtered.map(a => {
+        const isSel = a.id === state.selectedId;
+        const isFav = state.favorites.includes(a.id);
+        return `
+          <div class="asset-card ${isSel ? "selected" : ""}" data-id="${a.id}" onclick="selectAsset('${a.id}')">
+            <div class="card-top">
+              <div class="asset-title">
+                <div class="asset-badge">📈</div>
+                <span class="name">${a.symbol}</span>
+              </div>
+              <div class="card-right-icons">
+                <span class="live-dot"></span>
+                <button class="fav-btn ${isFav ? "active" : ""}" onclick="toggleFav(event, '${a.id}')">
+                  ${isFav ? "★" : "☆"}
+                </button>
+              </div>
+            </div>
+            <div class="asset-price" id="price-${a.id}">${formatPrice(a.price, a.decimals)}</div>
+            <canvas class="mini-chart" id="chart-${a.id}" width="160" height="46"></canvas>
+          </div>
+        `;
+      }).join("");
+
+      filtered.forEach(drawCandles);
+    }
+
+    function formatPrice(val, dec) {
+      return val.toLocaleString("es-ES", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function drawCandles(asset) {
+      const canvas = document.getElementById(`chart-${asset.id}`);
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width2
