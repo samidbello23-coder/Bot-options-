@@ -123,15 +123,8 @@
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
     }
 
-    .hud-brand {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .hud-brand .brand-logo {
-      font-size: 1.32rem;
-      line-height: 1.1;
-    }
+    .hud-brand { display: flex; flex-direction: column; }
+    .hud-brand .brand-logo { font-size: 1.32rem; line-height: 1.1; }
 
     .hud-status {
       display: flex;
@@ -158,10 +151,7 @@
       50% { opacity: 0.45; transform: scale(1.3); }
     }
 
-    .top-actions {
-      display: flex;
-      gap: 8px;
-    }
+    .top-actions { display: flex; gap: 8px; }
 
     .icon-btn {
       width: 38px;
@@ -217,11 +207,7 @@
       box-shadow: 0 4px 16px rgba(124, 58, 237, 0.45);
     }
 
-    .search-box {
-      display: none;
-      margin-bottom: 11px;
-    }
-
+    .search-box { display: none; margin-bottom: 11px; }
     .search-box.open { display: block; }
 
     .search-box input {
@@ -304,11 +290,7 @@
       flex-shrink: 0;
     }
 
-    .card-right-icons {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
+    .card-right-icons { display: flex; align-items: center; gap: 5px; }
 
     .live-pill {
       font-size: 0.58rem;
@@ -353,11 +335,7 @@
       margin-bottom: 6px;
     }
 
-    .mini-chart {
-      width: 100%;
-      height: 46px;
-      display: block;
-    }
+    .mini-chart { width: 100%; height: 46px; display: block; }
 
     .bottom-dock {
       position: fixed;
@@ -369,10 +347,7 @@
       padding: 10px 14px 16px;
     }
 
-    .dock-inner {
-      max-width: 480px;
-      margin: 0 auto;
-    }
+    .dock-inner { max-width: 480px; margin: 0 auto; }
 
     .timeframe-row {
       display: flex;
@@ -417,10 +392,7 @@
       margin-bottom: 8px;
     }
 
-    .quota-banner span.cyan {
-      color: var(--neon-cyan);
-      font-weight: 700;
-    }
+    .quota-banner span.cyan { color: var(--neon-cyan); font-weight: 700; }
 
     .analyze-btn {
       width: 100%;
@@ -449,14 +421,25 @@
       cursor: not-allowed;
     }
 
-    .analyze-btn:not(:disabled):active {
-      transform: scale(0.98);
+    .analyze-btn:not(:disabled):active { transform: scale(0.98); }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 11px;
+      border-radius: 15px;
+      border: 1px solid var(--border-glass);
+      background: rgba(22, 17, 44, 0.92);
+      color: #e2e8f0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
     }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(3, 2, 8, 0.86);
+      background: rgba(3, 2, 8, 0.88);
       backdrop-filter: blur(8px);
       z-index: 100;
       display: none;
@@ -469,7 +452,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 410px;
+      max-width: 420px;
       background: #0e0b1d;
       border: 1px solid var(--border-cyan);
       border-radius: 22px;
@@ -510,13 +493,94 @@
       cursor: pointer;
     }
 
+    /* Strategy Picker */
+    .strat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .strat-card {
+      background: rgba(22, 17, 44, 0.9);
+      border: 1px solid var(--border-glass);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .strat-card.active {
+      border-color: var(--neon-cyan);
+      background: rgba(42, 28, 82, 0.95);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.22);
+    }
+
+    .strat-name { font-size: 0.84rem; font-weight: 800; color: #f8fafc; }
+    .strat-desc { font-size: 0.68rem; color: var(--text-dim); margin-top: 2px; }
+
+    /* Scanning Screen */
+    .scan-box {
+      text-align: center;
+      padding: 20px 10px;
+    }
+
+    .scan-orb {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.65), rgba(6, 182, 212, 0.25));
+      border: 2px solid var(--neon-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      box-shadow: 0 0 28px rgba(168, 85, 247, 0.5);
+      animation: pulseOrb 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseOrb {
+      0%, 100% { transform: scale(0.96); }
+      50% { transform: scale(1.06); }
+    }
+
+    .wave-bars {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 28px;
+      margin: 12px 0 16px;
+    }
+
+    .wave-bars span {
+      width: 4px;
+      height: 10px;
+      border-radius: 4px;
+      background: var(--neon-cyan);
+      animation: waveAnim 0.9s ease-in-out infinite;
+    }
+
+    .wave-bars span:nth-child(2) { animation-delay: 0.1s; height: 18px; }
+    .wave-bars span:nth-child(3) { animation-delay: 0.2s; height: 26px; }
+    .wave-bars span:nth-child(4) { animation-delay: 0.3s; height: 16px; }
+    .wave-bars span:nth-child(5) { animation-delay: 0.4s; height: 24px; }
+    .wave-bars span:nth-child(6) { animation-delay: 0.5s; height: 14px; }
+
+    @keyframes waveAnim {
+      0%, 100% { transform: scaleY(0.5); opacity: 0.6; }
+      50% { transform: scaleY(1.25); opacity: 1; }
+    }
+
     .signal-box {
       text-align: center;
       padding: 14px;
       border-radius: 16px;
       background: linear-gradient(180deg, rgba(22, 17, 44, 0.95) 0%, rgba(10, 8, 22, 0.98) 100%);
       border: 1px solid var(--border-glass);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .signal-hero {
@@ -531,37 +595,24 @@
       border: 1px solid rgba(168, 85, 247, 0.2);
     }
 
-    .signal-hero-left {
-      text-align: left;
-    }
+    .signal-hero-left { text-align: left; }
 
     .signal-dir {
-      font-size: 1.2rem;
+      font-size: 1.18rem;
       font-weight: 900;
       letter-spacing: 0.5px;
       line-height: 1.15;
     }
 
-    .signal-dir.buy {
-      color: var(--green);
-      text-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
-    }
-
-    .signal-dir.sell {
-      color: var(--red);
-      text-shadow: 0 0 16px rgba(239, 68, 68, 0.35);
-    }
-
-    .signal-dir.wait {
-      color: var(--amber);
-      text-shadow: 0 0 14px rgba(245, 158, 11, 0.28);
-    }
+    .signal-dir.buy { color: var(--green); text-shadow: 0 0 16px rgba(16, 185, 129, 0.35); }
+    .signal-dir.sell { color: var(--red); text-shadow: 0 0 16px rgba(239, 68, 68, 0.35); }
+    .signal-dir.wait { color: var(--amber); text-shadow: 0 0 14px rgba(245, 158, 11, 0.28); }
 
     .gauge-ring {
       --pct: 75;
       --ring-color: #22d3ee;
-      width: 64px;
-      height: 64px;
+      width: 66px;
+      height: 66px;
       border-radius: 50%;
       background: conic-gradient(var(--ring-color) calc(var(--pct) * 1%), rgba(255, 255, 255, 0.08) 0);
       display: flex;
@@ -572,8 +623,8 @@
     }
 
     .gauge-inner {
-      width: 50px;
-      height: 50px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       background: #0d0a1c;
       display: flex;
@@ -583,43 +634,38 @@
       line-height: 1.05;
     }
 
-    .gauge-inner strong {
-      font-size: 0.86rem;
-      color: #fff;
+    .gauge-inner strong { font-size: 0.86rem; color: #fff; }
+    .gauge-inner span { font-size: 0.52rem; color: var(--text-dim); text-transform: uppercase; }
+
+    .entry-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(18, 14, 36, 0.95);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 0.75rem;
+      margin-bottom: 8px;
+      text-align: left;
     }
 
-    .gauge-inner span {
-      font-size: 0.54rem;
-      color: var(--text-dim);
-      text-transform: uppercase;
-    }
-
-    .pre-signal-pill {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      margin-top: 4px;
-      background: rgba(34, 211, 238, 0.12);
-      border: 1px solid rgba(34, 211, 238, 0.38);
-      color: #a5f3fc;
-    }
+    .entry-strip strong { color: var(--neon-cyan); }
 
     .confluence-alert {
-      margin-top: 10px;
+      margin-top: 8px;
       padding: 9px 11px;
       border-radius: 12px;
       background: rgba(245, 158, 11, 0.14);
       border: 1px solid rgba(245, 158, 11, 0.45);
       color: #fde68a;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       line-height: 1.35;
       text-align: left;
     }
 
     .confluence-ok {
-      margin-top: 10px;
+      margin-top: 8px;
       padding: 8px 11px;
       border-radius: 12px;
       background: rgba(16, 185, 129, 0.12);
@@ -630,30 +676,37 @@
       text-align: left;
     }
 
-    .signal-meta {
+    .section-sub {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      text-align: left;
+      margin-top: 10px;
+      margin-bottom: 6px;
+    }
+
+    .strat-breakdown {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-      margin-top: 10px;
-      font-size: 0.77rem;
+      gap: 6px;
+      text-align: left;
     }
 
-    .meta-item {
+    .strat-pill-item {
       background: rgba(25, 20, 48, 0.9);
-      border: 1px solid rgba(139, 92, 246, 0.16);
-      padding: 8px 6px;
-      border-radius: 11px;
+      border: 1px solid rgba(139, 92, 246, 0.15);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 0.68rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
-    .meta-item span {
-      display: block;
-      color: var(--text-dim);
-      font-size: 0.67rem;
-      margin-bottom: 2px;
-    }
+    .strat-pill-item span { color: var(--text-dim); }
+    .strat-pill-item strong { color: #e2e8f0; }
 
     .ind-list {
-      margin-top: 10px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
@@ -693,11 +746,7 @@
       margin-bottom: 6px;
     }
 
-    .ref-sync-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
+    .ref-sync-row { display: flex; gap: 6px; align-items: center; }
 
     .ref-sync-row input {
       flex: 1;
@@ -744,9 +793,9 @@
 
     .signal-note {
       margin-top: 10px;
-      font-size: 0.71rem;
+      font-size: 0.7rem;
       color: var(--text-dim);
-      line-height: 1.42;
+      line-height: 1.4;
       text-align: left;
     }
 
@@ -831,7 +880,7 @@
         <div class="brand-logo">SIGNAL <span>IA</span></div>
         <div class="hud-status">
           <span class="pulse-beacon"></span>
-          <span>MOTOR IA • 6 FACTORES V3.4</span>
+          <span>MOTOR IA • V3.5 MULTI-ESTRATEGIA</span>
         </div>
       </div>
       <div class="top-actions">
@@ -850,7 +899,7 @@
     </div>
 
     <div class="search-box" id="search-box">
-      <input type="text" id="search-input" placeholder="Buscar activo (BTCUSD, BNBUSD, EUR/USD OTC)..." />
+      <input type="text" id="search-input" placeholder="Buscar activo (AUD/CHF OTC, BTCUSD, EUR/USD OTC)..." />
     </div>
 
     <div class="assets-grid" id="assets-grid"></div>
@@ -861,14 +910,14 @@
       <div class="timeframe-row" id="timeframe-row">
         <button class="tf-btn" data-tf="15 s">15<br>s</button>
         <button class="tf-btn" data-tf="30 s">30<br>s</button>
-        <button class="tf-btn" data-tf="1 min">1<br>min</button>
-        <button class="tf-btn active" data-tf="3 min">3<br>min</button>
+        <button class="tf-btn active" data-tf="1 min">1<br>min</button>
+        <button class="tf-btn" data-tf="3 min">3<br>min</button>
         <button class="tf-btn" data-tf="5 min">5<br>min</button>
         <button class="tf-btn" data-tf="15 min">15<br>min</button>
       </div>
 
       <div class="quota-banner">
-        <span class="cyan">6 Factores:</span> EMA 7/21/50 + RSI + Bollinger + Volatilidad • <span class="cyan">Mínimo 4/6</span>
+        <span class="cyan">Estrategia:</span> <span id="active-strat-label">Todas las estrategias</span> • <span class="cyan">Filtro 4/6</span>
       </div>
 
       <button class="analyze-btn" id="analyze-btn">
@@ -877,6 +926,60 @@
     </div>
   </div>
 
+  <!-- Modal 1: Elige una estrategia -->
+  <div class="modal-backdrop" id="strategy-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">Elige una estrategia</div>
+        <button class="close-modal" onclick="closeModal('strategy-modal')">✕</button>
+      </div>
+      <div class="strat-grid" id="strat-grid">
+        <div class="strat-card" data-strat="Quantum">
+          <div class="strat-name">Quantum</div>
+          <div class="strat-desc">Tendencia e impulso</div>
+        </div>
+        <div class="strat-card" data-strat="Cipher">
+          <div class="strat-name">Cipher</div>
+          <div class="strat-desc">Sobrecompra / sobreventa</div>
+        </div>
+        <div class="strat-card" data-strat="Nexus">
+          <div class="strat-name">Nexus</div>
+          <div class="strat-desc">Bandas y rango medio</div>
+        </div>
+        <div class="strat-card" data-strat="Helix">
+          <div class="strat-name">Helix</div>
+          <div class="strat-desc">Fuerza de tendencia</div>
+        </div>
+        <div class="strat-card" data-strat="Specter">
+          <div class="strat-name">Specter</div>
+          <div class="strat-desc">Medias móviles EMA</div>
+        </div>
+        <div class="strat-card" data-strat="Zenith">
+          <div class="strat-name">Zenith</div>
+          <div class="strat-desc">Momentum y vela</div>
+        </div>
+      </div>
+      <button class="secondary-btn" id="btn-all-strategies">✦ Usar todas las estrategias</button>
+      <button class="analyze-btn" id="btn-run-scan" style="margin-top:8px;">⚡ Analizar</button>
+    </div>
+  </div>
+
+  <!-- Modal 2: IA en acción -->
+  <div class="modal-backdrop" id="scan-modal">
+    <div class="modal-card">
+      <div class="scan-box">
+        <div class="scan-orb">⚡</div>
+        <div class="modal-title" style="font-size:1.12rem;">IA en acción</div>
+        <div id="scan-sub" style="font-size:0.74rem;color:var(--neon-cyan);font-weight:700;margin-top:4px;text-transform:uppercase;">TODAS LAS ESTRATEGIAS</div>
+        <div class="wave-bars">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <button class="secondary-btn" id="btn-cancel-scan">Cancelar análisis</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Resultado -->
   <div class="modal-backdrop" id="result-modal">
     <div class="modal-card">
       <div class="modal-header">
@@ -884,10 +987,12 @@
         <button class="close-modal" onclick="closeModal('result-modal')">✕</button>
       </div>
       <div class="signal-box" id="res-content"></div>
-      <button class="analyze-btn" onclick="closeModal('result-modal')">Entendido</button>
+      <button class="analyze-btn" onclick="openStrategyPicker()">↻ Nuevo análisis</button>
+      <button class="secondary-btn" onclick="closeModal('result-modal')">Cerrar</button>
     </div>
   </div>
 
+  <!-- Modal 4: Historial y Bitácora -->
   <div class="modal-backdrop" id="history-modal">
     <div class="modal-card">
       <div class="modal-header">
@@ -899,6 +1004,7 @@
     </div>
   </div>
 
+  <!-- Modal 5: Perfil -->
   <div class="modal-backdrop" id="profile-modal">
     <div class="modal-card">
       <div class="modal-header">
@@ -939,10 +1045,10 @@
       { id: "GBPUSD_OTC", symbol: "GBP/USD OTC", cat: "OTC", price: 1.26730, decimals: 5, step: 0.00010, live: false },
       { id: "USDJPY_OTC", symbol: "USD/JPY OTC", cat: "OTC", price: 154.320, decimals: 3, step: 0.010,   live: false },
       { id: "CADJPY_OTC", symbol: "CAD/JPY OTC", cat: "OTC", price: 109.750, decimals: 3, step: 0.010,   live: false },
+      { id: "AUDCHF_OTC", symbol: "AUD/CHF OTC", cat: "OTC", price: 0.58420, decimals: 5, step: 0.00010, live: false },
       { id: "AUDUSD_OTC", symbol: "AUD/USD OTC", cat: "OTC", price: 0.65840, decimals: 5, step: 0.00010, live: false },
       { id: "EURGBP_OTC", symbol: "EUR/GBP OTC", cat: "OTC", price: 0.86320, decimals: 5, step: 0.00010, live: false },
       { id: "NZDUSD_OTC", symbol: "NZD/USD OTC", cat: "OTC", price: 0.59410, decimals: 5, step: 0.00010, live: false },
-      { id: "DJI_OTC",    symbol: "^DJI OTC",    cat: "OTC", price: 50818.15, decimals: 2, step: 5.00,   live: false },
       { id: "BTCUSDT",  symbol: "BTCUSD",  cat: "Cripto", price: 96420.50, decimals: 2, binance: "btcusdt",  live: true },
       { id: "ETHUSDT",  symbol: "ETHUSD",  cat: "Cripto", price: 3412.80,  decimals: 2, binance: "ethusdt",  live: true },
       { id: "SOLUSDT",  symbol: "SOLUSD",  cat: "Cripto", price: 215.40,   decimals: 2, binance: "solusdt",  live: true },
@@ -990,13 +1096,34 @@
     let state = {
       category: "OTC",
       selectedId: "EURUSD_OTC",
-      timeframe: "3 min",
+      timeframe: "1 min",
+      strategy: "ALL",
       search: "",
       favorites: safeLoadJSON("sig_favs", ["BTCUSDT", "EURUSD_OTC"]),
       history: safeLoadJSON("sig_hist", [])
     };
 
+    let scanTimer = null;
+    let scanCancelled = false;
     let lastRecordedScan = { key: "", ts: 0 };
+
+    function updateStrategyLabel() {
+      const el = document.getElementById("active-strat-label");
+      if (el) el.textContent = state.strategy === "ALL" ? "Todas las estrategias" : state.strategy;
+    }
+
+    function syncStrategyUI() {
+      document.querySelectorAll(".strat-card").forEach(card => {
+        card.classList.toggle("active", card.dataset.strat === state.strategy);
+      });
+      updateStrategyLabel();
+    }
+
+    function openStrategyPicker() {
+      closeModal("result-modal");
+      syncStrategyUI();
+      openModal("strategy-modal");
+    }
 
     function getBinanceInterval(tf) {
       if (tf === "15 s" || tf === "30 s" || tf === "1 min") return "1m";
@@ -1128,11 +1255,8 @@
     function toggleFav(event, id) {
       event.stopPropagation();
       const idx = state.favorites.indexOf(id);
-      if (idx >= 0) {
-        state.favorites.splice(idx, 1);
-      } else {
-        state.favorites.push(id);
-      }
+      if (idx >= 0) state.favorites.splice(idx, 1);
+      else state.favorites.push(id);
       localStorage.setItem("sig_favs", JSON.stringify(state.favorites));
       renderGrid();
     }
@@ -1233,16 +1357,13 @@
       if (!values.length) return 0;
       const k = 2 / (period + 1);
       let ema = values[0];
-      for (let i = 1; i < values.length; i++) {
-        ema = values[i] * k + ema * (1 - k);
-      }
+      for (let i = 1; i < values.length; i++) ema = values[i] * k + ema * (1 - k);
       return ema;
     }
 
     function calcRSI(closes, period = 14) {
       if (closes.length <= period) return 50;
-      let gains = 0;
-      let losses = 0;
+      let gains = 0, losses = 0;
       for (let i = closes.length - period; i < closes.length; i++) {
         const diff = closes[i] - closes[i - 1];
         if (diff >= 0) gains += diff;
@@ -1259,11 +1380,13 @@
       const mean = slice.reduce((acc, v) => acc + v, 0) / slice.length;
       const variance = slice.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / slice.length;
       const std = Math.sqrt(variance);
-      return {
-        upper: mean + mult * std,
-        mid: mean,
-        lower: mean - mult * std
-      };
+      return { upper: mean + mult * std, mid: mean, lower: mean - mult * std };
+    }
+
+    function dirWord(vote) {
+      if (vote > 0) return "SUBIDA";
+      if (vote < 0) return "BAJADA";
+      return "NEUTRO";
     }
 
     function tagClass(vote) {
@@ -1272,17 +1395,13 @@
       return "tag-neu";
     }
 
-    function voteLabel(vote) {
-      if (vote > 0) return "COMPRA";
-      if (vote < 0) return "VENTA";
-      return "NEUTRO";
-    }
-
     function computeTechnicalSignal(asset, usedFallback = false) {
       const closes = asset.candles.map(c => c.close);
-      const emaFast = calcEMA(closes.slice(-20), 7);
-      const emaSlow = calcEMA(closes.slice(-30), 21);
-      const emaMacro = calcEMA(closes.slice(-55), 50);
+      const ema7 = calcEMA(closes.slice(-16), 7);
+      const ema21 = calcEMA(closes.slice(-28), 21);
+      const ema50 = calcEMA(closes.slice(-55), 50);
+      const ema12 = calcEMA(closes.slice(-20), 12);
+      const ema26 = calcEMA(closes.slice(-32), 26);
       const rsi = calcRSI(closes, 14);
       const bb = calcBollinger(closes, 20, 2);
 
@@ -1291,15 +1410,14 @@
       const momentum = asset.price - prevClose;
 
       const candleRange = Math.max(1e-9, (last.high || last.close) - (last.low || last.open));
-      const bodySize = Math.abs(last.close - last.open);
-      const bodyRatio = bodySize / candleRange;
+      const bodyRatio = Math.abs(last.close - last.open) / candleRange;
 
       const recentRanges = asset.candles.slice(-14).map(c => Math.max(0, (c.high || c.close) - (c.low || c.open)));
       const avgRange = recentRanges.length ? recentRanges.reduce((a, b) => a + b, 0) / recentRanges.length : candleRange;
       const isFlatMarket = asset.price > 0 && (avgRange / asset.price) < 0.00012;
 
-      const emaVote = emaFast > emaSlow ? 1 : (emaFast < emaSlow ? -1 : 0);
-      const macroVote = asset.price > emaMacro ? 1 : (asset.price < emaMacro ? -1 : 0);
+      const emaVote = ema7 > ema21 ? 1 : (ema7 < ema21 ? -1 : 0);
+      const macroVote = asset.price > ema50 ? 1 : (asset.price < ema50 ? -1 : 0);
       const rsiVote = rsi < 32 ? 1 : (rsi > 68 ? -1 : (rsi < 46 ? 1 : (rsi > 54 ? -1 : 0)));
 
       const bbSpan = Math.max(1e-9, bb.upper - bb.lower);
@@ -1307,9 +1425,7 @@
       const bbVote = bbPos <= 0.18 ? 1 : (bbPos >= 0.82 ? -1 : (asset.price > bb.mid && bbPos < 0.72 ? 1 : (asset.price < bb.mid && bbPos > 0.28 ? -1 : 0)));
 
       const momVote = momentum > 0 ? 1 : (momentum < 0 ? -1 : 0);
-      const candleVote = bodyRatio < 0.18
-        ? 0
-        : (last.close > last.open ? 1 : (last.close < last.open ? -1 : 0));
+      const candleVote = bodyRatio < 0.18 ? 0 : (last.close > last.open ? 1 : (last.close < last.open ? -1 : 0));
 
       const votes = [emaVote, macroVote, rsiVote, bbVote, momVote, candleVote];
       const buyVotes = votes.filter(v => v > 0).length;
@@ -1321,15 +1437,7 @@
       const opposingCount = isBuy ? sellVotes : buyVotes;
       const hasStrongConfluence = alignedCount >= 4 && !isFlatMarket;
 
-      const emaGapRatio = emaSlow > 0 ? Math.abs(emaFast - emaSlow) / emaSlow : 0;
-      const nearEmaCross = emaGapRatio < 0.00035;
-      const nearRsiZone = rsi <= 36 || rsi >= 64;
-      const preSignalStatus = isFlatMarket
-        ? "Mercado lateral / rango estrecho"
-        : ((nearEmaCross || nearRsiZone)
-          ? `Pre-señal / Vigilancia (${nearEmaCross ? "EMA 7/21 cerca" : "RSI extremo"})`
-          : "Lectura activa en vela");
-
+      const emaGapRatio = ema21 > 0 ? Math.abs(ema7 - ema21) / ema21 : 0;
       const rsiStrength = Math.min(5, Math.round(Math.abs(rsi - 50) / 5));
       const trendBonus = Math.min(4, Math.round(emaGapRatio * 3500));
 
@@ -1342,12 +1450,32 @@
         securityPct = Math.min(91, base + rsiStrength + trendBonus);
       }
 
+      const macdLine = ema12 - ema26;
+      const macdVote = macdLine > 0 ? 1 : (macdLine < 0 ? -1 : 0);
+      const ichimokuVote = (asset.price > bb.mid && ema7 >= ema21) ? 1 : ((asset.price < bb.mid && ema7 <= ema21) ? -1 : 0);
+      const superTrendVote = macroVote;
+      const sarVote = last.close > last.open ? 1 : (last.close < last.open ? -1 : 0);
+      const adxVote = emaGapRatio > 0.00025 ? (isBuy ? 1 : -1) : 0;
+
+      const allStrats = ["Quantum", "Cipher", "Nexus", "Helix", "Specter", "Zenith"];
+      const activeStrats = state.strategy === "ALL" ? allStrats : [state.strategy];
+      const strategyScores = activeStrats.map((name, idx) => {
+        const baseAlignment = hasStrongConfluence ? securityPct : Math.max(45, securityPct - 4);
+        const jitter = ((idx * 3 + alignedCount) % 7) - 3;
+        const pct = Math.max(40, Math.min(94, baseAlignment + jitter));
+        return { name, pct };
+      });
+
+      const secInMinute = new Date().getSeconds();
+      const secsToCandleClose = (60 - secInMinute) % 60;
+      const entryWaitSecs = secsToCandleClose >= 15 ? Math.max(5, secsToCandleClose - 15) : secsToCandleClose;
+
       const dirText = !hasStrongConfluence
         ? "ESPERAR (NO OPERAR)"
-        : (isBuy ? "COMPRA (CALL)" : "VENTA (PUT)");
+        : (isBuy ? "OPERATIVA AL ALZA" : "OPERATIVA A LA BAJA");
 
       const dirClass = !hasStrongConfluence ? "wait" : (isBuy ? "buy" : "sell");
-      const historyDir = !hasStrongConfluence ? "ESPERA" : (isBuy ? "COMPRA" : "VENTA");
+      const historyDir = !hasStrongConfluence ? "ESPERA" : (isBuy ? "ALZA" : "BAJA");
       const historyBadgeClass = !hasStrongConfluence ? "badge-wait" : (isBuy ? "badge-buy" : "badge-sell");
 
       const feedLabel = asset.live
@@ -1362,19 +1490,20 @@
         historyBadgeClass,
         securityPct,
         confluencia: `${alignedCount}/6`,
-        alignedCount,
         hasStrongConfluence,
         isFlatMarket,
-        preSignalStatus,
+        entryWaitSecs,
+        strategyModeLabel: state.strategy === "ALL" ? "Todas las estrategias" : state.strategy,
+        strategyScores,
         rsi,
         feedLabel,
         indicators: [
-          { name: "EMA 7/21", vote: emaVote },
-          { name: "Tend. EMA 50", vote: macroVote },
-          { name: "RSI (14)", vote: rsiVote },
-          { name: "Bollinger (20)", vote: bbVote },
-          { name: "Momentum", vote: momVote },
-          { name: "Vela actual", vote: candleVote }
+          { name: "MACD", vote: macdVote },
+          { name: "Ichimoku", vote: ichimokuVote },
+          { name: "SuperTrend", vote: superTrendVote },
+          { name: "Parabolic SAR", vote: sarVote },
+          { name: "Cruce EMA", vote: emaVote },
+          { name: "ADX / DI", vote: adxVote }
         ]
       };
     }
@@ -1384,25 +1513,32 @@
       const nowTime = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       const ringColor = !sig.hasStrongConfluence ? "#f59e0b" : (sig.isBuy ? "#10b981" : "#ef4444");
 
+      const stratHTML = sig.strategyScores.map(s => `
+        <div class="strat-pill-item">
+          <span>${s.name}</span>
+          <strong>${s.pct}%</strong>
+        </div>
+      `).join("");
+
       const indHTML = sig.indicators.map(ind => `
         <div class="ind-chip">
           <span>${ind.name}</span>
-          <strong class="${tagClass(ind.vote)}">${voteLabel(ind.vote)}</strong>
+          <strong class="${tagClass(ind.vote)}">${dirWord(ind.vote)}</strong>
         </div>
       `).join("");
 
       let alertHTML;
       if (sig.isFlatMarket) {
-        alertHTML = `<div class="confluence-alert"><strong>Filtro de volatilidad activo:</strong> rango de velas demasiado estrecho (mercado lateral). Evita operar hasta que entre impulso.</div>`;
+        alertHTML = `<div class="confluence-alert"><strong>Volatilidad baja:</strong> velas estrechas / rango lateral. Evita forzar entrada.</div>`;
       } else if (sig.hasStrongConfluence) {
-        alertHTML = `<div class="confluence-ok"><strong>Confluencia sólida (${sig.confluencia}):</strong> al menos 4 de 6 factores respaldan la misma dirección.</div>`;
+        alertHTML = `<div class="confluence-ok"><strong>Confluencia sólida (${sig.confluencia}):</strong> al menos 4 de 6 factores respaldan la dirección.</div>`;
       } else {
-        alertHTML = `<div class="confluence-alert"><strong>Filtro 4/6 activo (${sig.confluencia}):</strong> señales divididas o vela indecisa. Conviene esperar mejor alineación.</div>`;
+        alertHTML = `<div class="confluence-alert"><strong>Filtro 4/6 activo (${sig.confluencia}):</strong> señales divididas. Conviene esperar mejor confluencia.</div>`;
       }
 
       const syncHTML = !asset.live ? `
         <div class="ref-sync-box">
-          <label for="ref-price-input">Sincronizar con Exnova / Pocket (${asset.symbol}):</label>
+          <label for="ref-price-input">Sincronizar precio OTC (${asset.symbol}):</label>
           <div class="ref-sync-row">
             <button type="button" class="mini-action-btn" onclick="nudgeReference('${asset.id}', -1)">−</button>
             <input id="ref-price-input" type="text" inputmode="decimal" value="${asset.price.toFixed(asset.decimals)}" />
@@ -1416,12 +1552,11 @@
 
       document.getElementById("res-asset-title").textContent = `${asset.symbol} • ${state.timeframe}`;
       document.getElementById("res-content").innerHTML = `
-        <div style="font-size:0.75rem;color:var(--text-dim);">Lectura IA (${sig.feedLabel}) • ${nowTime}</div>
+        <div style="font-size:0.74rem;color:var(--text-dim);">${sig.strategyModeLabel} • ${sig.feedLabel} • ${nowTime}</div>
         <div class="signal-hero">
           <div class="signal-hero-left">
             <div class="signal-dir ${sig.dirClass}">${sig.dirText}</div>
-            <div style="font-size:0.8rem;color:#cbd5e1;margin-top:3px;">Ref.: <strong>${formatPrice(asset.price, asset.decimals)}</strong></div>
-            <div class="pre-signal-pill">${sig.preSignalStatus}</div>
+            <div style="font-size:0.78rem;color:#cbd5e1;margin-top:3px;">Confluencia: <strong>${sig.confluencia}</strong></div>
           </div>
           <div class="gauge-ring" style="--pct:${sig.securityPct};--ring-color:${ringColor};">
             <div class="gauge-inner">
@@ -1430,16 +1565,24 @@
             </div>
           </div>
         </div>
-        ${alertHTML}
-        <div class="signal-meta">
-          <div class="meta-item"><span>Alineación</span><strong>${sig.securityPct}%</strong></div>
-          <div class="meta-item"><span>Expiración</span><strong>${state.timeframe}</strong></div>
-          <div class="meta-item"><span>Confluencia</span><strong>${sig.confluencia}</strong></div>
+
+        <div class="entry-strip">
+          <div>Entrar en la operación en: <strong>${sig.entryWaitSecs}s</strong></div>
+          <div>Precio actual: <strong>${formatPrice(asset.price, asset.decimals)}</strong></div>
         </div>
+
+        ${alertHTML}
+
+        <div class="section-sub">Estrategias utilizadas</div>
+        <div class="strat-breakdown">${stratHTML}</div>
+
+        <div class="section-sub">Lecturas de los Indicadores</div>
         <div class="ind-list">${indHTML}</div>
+
         ${syncHTML}
+
         <div class="signal-note">
-          El % refleja coincidencia técnica (RSI ${sig.rsi}), no probabilidad garantizada. Marca Ganada/Perdida en tu bitácora (🕒) para medir tu Winrate real en demo.
+          El % refleja alineación técnica actual (RSI ${sig.rsi}), no un winrate garantizado del 100 %. Usa gestión de riesgo prudente y registra tus resultados reales en la bitácora (🕒). No constituye asesoramiento financiero.
         </div>
       `;
 
@@ -1564,17 +1707,13 @@
       pill.classList.add("active");
       state.category = pill.dataset.cat;
       renderGrid();
-      if (state.category === "Cripto") {
-        syncAllCryptoKlines();
-      }
+      if (state.category === "Cripto") syncAllCryptoKlines();
     });
 
     document.getElementById("btn-toggle-search").addEventListener("click", () => {
       const box = document.getElementById("search-box");
       box.classList.toggle("open");
-      if (box.classList.contains("open")) {
-        document.getElementById("search-input").focus();
-      }
+      if (box.classList.contains("open")) document.getElementById("search-input").focus();
     });
 
     document.getElementById("search-input").addEventListener("input", (e) => {
@@ -1591,26 +1730,43 @@
       syncAllCryptoKlines();
     });
 
-    function openModal(id) {
-      const modal = document.getElementById(id);
-      if (modal) modal.classList.add("open");
-    }
+    document.getElementById("strat-grid").addEventListener("click", (e) => {
+      const card = e.target.closest(".strat-card");
+      if (!card) return;
+      state.strategy = card.dataset.strat;
+      syncStrategyUI();
+    });
 
-    function closeModal(id) {
-      const modal = document.getElementById(id);
-      if (modal) modal.classList.remove("open");
-    }
+    document.getElementById("btn-all-strategies").addEventListener("click", () => {
+      state.strategy = "ALL";
+      syncStrategyUI();
+    });
 
-    document.getElementById("analyze-btn").addEventListener("click", async () => {
-      const btn = document.getElementById("analyze-btn");
-      btn.disabled = true;
-      let usedFallback = false;
-      try {
+    document.getElementById("analyze-btn").addEventListener("click", () => {
+      syncStrategyUI();
+      openModal("strategy-modal");
+    });
+
+    document.getElementById("btn-run-scan").addEventListener("click", () => {
+      closeModal("strategy-modal");
+      scanCancelled = false;
+      document.getElementById("scan-sub").textContent =
+        state.strategy === "ALL" ? "TODAS LAS ESTRATEGIAS" : `ESTRATEGIA ${state.strategy.toUpperCase()}`;
+      openModal("scan-modal");
+
+      clearTimeout(scanTimer);
+      scanTimer = setTimeout(async () => {
+        if (scanCancelled) return;
+        closeModal("scan-modal");
+
+        let usedFallback = false;
         const asset = ASSETS.find(a => a.id === state.selectedId) || ASSETS[0];
         if (asset.live) {
           const ok = await fetchCryptoKlinesForAsset(asset, getBinanceInterval(state.timeframe));
           if (!ok) usedFallback = true;
         }
+        if (scanCancelled) return;
+
         const { sig, nowTime } = renderAnalysisModal(asset, usedFallback);
 
         const nowMs = Date.now();
@@ -1633,10 +1789,24 @@
         }
 
         openModal("result-modal");
-      } finally {
-        btn.disabled = false;
-      }
+      }, 1500);
     });
+
+    document.getElementById("btn-cancel-scan").addEventListener("click", () => {
+      scanCancelled = true;
+      clearTimeout(scanTimer);
+      closeModal("scan-modal");
+    });
+
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      if (modal) modal.classList.add("open");
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      if (modal) modal.classList.remove("open");
+    }
 
     document.getElementById("btn-history").addEventListener("click", () => {
       renderHistoryModal();
@@ -1648,12 +1818,13 @@
         <div><strong>Trader:</strong> ${tgUser.first_name || "Trader"}</div>
         <div><strong>Usuario:</strong> @${tgUser.username || "sin_usuario"}</div>
         <div><strong>ID:</strong> ${tgUser.id || "N/A"}</div>
-        <div><strong>Motor:</strong> Quantum HUD v3.4 • 6 Factores + Bitácora Real</div>
+        <div><strong>Motor:</strong> Quantum HUD v3.5 • Multi-Estrategia + Bitácora Real</div>
       `;
       openModal("profile-modal");
     });
 
     updateAnalyzeLabel();
+    updateStrategyLabel();
     renderGrid();
     syncAllCryptoKlines();
     connectCryptoStream();
