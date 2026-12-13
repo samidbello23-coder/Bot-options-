@@ -434,6 +434,14 @@
       font-weight: 700;
       cursor: pointer;
       margin-top: 8px;
+      transition: 0.18s;
+    }
+
+    .secondary-btn.active {
+      border-color: var(--neon-cyan);
+      background: rgba(42, 28, 82, 0.95);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.24);
     }
 
     .modal-backdrop {
@@ -493,7 +501,6 @@
       cursor: pointer;
     }
 
-    /* Strategy Picker */
     .strat-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -520,7 +527,6 @@
     .strat-name { font-size: 0.84rem; font-weight: 800; color: #f8fafc; }
     .strat-desc { font-size: 0.68rem; color: var(--text-dim); margin-top: 2px; }
 
-    /* Scanning Screen */
     .scan-box {
       text-align: center;
       padding: 20px 10px;
@@ -650,7 +656,7 @@
       text-align: left;
     }
 
-    .entry-strip strong { color: var(--neon-cyan); }
+    .entry-strip strong { color: var(--neon-cyan); font-variant-numeric: tabular-nums; }
 
     .confluence-alert {
       margin-top: 8px;
@@ -880,7 +886,7 @@
         <div class="brand-logo">SIGNAL <span>IA</span></div>
         <div class="hud-status">
           <span class="pulse-beacon"></span>
-          <span>MOTOR IA • V3.5 MULTI-ESTRATEGIA</span>
+          <span>MOTOR IA • V3.6 MULTI-ESTRATEGIA</span>
         </div>
       </div>
       <div class="top-actions">
@@ -926,7 +932,6 @@
     </div>
   </div>
 
-  <!-- Modal 1: Elige una estrategia -->
   <div class="modal-backdrop" id="strategy-modal">
     <div class="modal-card">
       <div class="modal-header">
@@ -959,12 +964,11 @@
           <div class="strat-desc">Momentum y vela</div>
         </div>
       </div>
-      <button class="secondary-btn" id="btn-all-strategies">✦ Usar todas las estrategias</button>
+      <button class="secondary-btn active" id="btn-all-strategies">✦ Usar todas las estrategias</button>
       <button class="analyze-btn" id="btn-run-scan" style="margin-top:8px;">⚡ Analizar</button>
     </div>
   </div>
 
-  <!-- Modal 2: IA en acción -->
   <div class="modal-backdrop" id="scan-modal">
     <div class="modal-card">
       <div class="scan-box">
@@ -979,7 +983,6 @@
     </div>
   </div>
 
-  <!-- Modal 3: Resultado -->
   <div class="modal-backdrop" id="result-modal">
     <div class="modal-card">
       <div class="modal-header">
@@ -992,7 +995,6 @@
     </div>
   </div>
 
-  <!-- Modal 4: Historial y Bitácora -->
   <div class="modal-backdrop" id="history-modal">
     <div class="modal-card">
       <div class="modal-header">
@@ -1004,7 +1006,6 @@
     </div>
   </div>
 
-  <!-- Modal 5: Perfil -->
   <div class="modal-backdrop" id="profile-modal">
     <div class="modal-card">
       <div class="modal-header">
@@ -1105,7 +1106,39 @@
 
     let scanTimer = null;
     let scanCancelled = false;
+    let countdownInterval = null;
     let lastRecordedScan = { key: "", ts: 0 };
+
+    function stopEntryCountdown() {
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+    }
+
+    function startEntryCountdown(initialSecs) {
+      stopEntryCountdown();
+      let remaining = Math.max(0, parseInt(initialSecs, 10) || 0);
+      const el = document.getElementById("entry-countdown");
+      if (!el) return;
+
+      el.textContent = remaining > 0 ? `${remaining}s` : "¡Entrar ahora!";
+
+      countdownInterval = setInterval(() => {
+        const currentEl = document.getElementById("entry-countdown");
+        if (!currentEl || !document.getElementById("result-modal")?.classList.contains("open")) {
+          stopEntryCountdown();
+          return;
+        }
+        remaining -= 1;
+        if (remaining > 0) {
+          currentEl.textContent = `${remaining}s`;
+        } else {
+          currentEl.textContent = "¡Entrar ahora!";
+          stopEntryCountdown();
+        }
+      }, 1000);
+    }
 
     function updateStrategyLabel() {
       const el = document.getElementById("active-strat-label");
@@ -1116,13 +1149,64 @@
       document.querySelectorAll(".strat-card").forEach(card => {
         card.classList.toggle("active", card.dataset.strat === state.strategy);
       });
+      const allBtn = document.getElementById("btn-all-strategies");
+      if (allBtn) {
+        allBtn.classList.toggle("active", state.strategy === "ALL");
+      }
       updateStrategyLabel();
     }
 
     function openStrategyPicker() {
+      stopEntryCountdown();
       closeModal("result-modal");
       syncStrategyUI();
       openModal("strategy-modal");
+    }
+
+    function executeScan() {
+      closeModal("strategy-modal");
+      scanCancelled = false;
+      document.getElementById("scan-sub").textContent =
+        state.strategy === "ALL" ? "TODAS LAS ESTRATEGIAS" : `ESTRATEGIA ${state.strategy.toUpperCase()}`;
+      openModal("scan-modal");
+
+      clearTimeout(scanTimer);
+      scanTimer = setTimeout(async () => {
+        if (scanCancelled) return;
+        closeModal("scan-modal");
+
+        let usedFallback = false;
+        const asset = ASSETS.find(a => a.id === state.selectedId) || ASSETS[0];
+        if (asset.live) {
+          const ok = await fetchCryptoKlinesForAsset(asset, getBinanceInterval(state.timeframe));
+          if (!ok) usedFallback = true;
+        }
+        if (scanCancelled) return;
+
+        const { sig, nowTime } = renderAnalysisModal(asset, usedFallback);
+
+        const nowMs = Date.now();
+        const scanKey = `${asset.id}|${state.timeframe}|${sig.historyDir}|${sig.confluencia}|${sig.securityPct}`;
+        const isDuplicateBurst = lastRecordedScan.key === scanKey && (nowMs - lastRecordedScan.ts) < 4000;
+
+        if (!isDuplicateBurst) {
+          state.history.unshift({
+            symbol: asset.symbol,
+            tf: state.timeframe,
+            dir: sig.historyDir,
+            badgeClass: sig.historyBadgeClass,
+            prob: `${sig.securityPct}% (${sig.confluencia})`,
+            time: nowTime,
+            outcome: null
+          });
+          state.history = state.history.slice(0, 40);
+          localStorage.setItem("sig_hist", JSON.stringify(state.history));
+          lastRecordedScan = { key: scanKey, ts: nowMs };
+        }
+
+        openModal("result-modal");
+        startEntryCountdown(sig.entryWaitSecs);
+      }, 1400);
     }
 
     function getBinanceInterval(tf) {
@@ -1468,7 +1552,7 @@
 
       const secInMinute = new Date().getSeconds();
       const secsToCandleClose = (60 - secInMinute) % 60;
-      const entryWaitSecs = secsToCandleClose >= 15 ? Math.max(5, secsToCandleClose - 15) : secsToCandleClose;
+      const entryWaitSecs = secsToCandleClose >= 12 ? Math.max(6, secsToCandleClose - 10) : (secsToCandleClose > 0 ? secsToCandleClose : 15);
 
       const dirText = !hasStrongConfluence
         ? "ESPERAR (NO OPERAR)"
@@ -1567,7 +1651,7 @@
         </div>
 
         <div class="entry-strip">
-          <div>Entrar en la operación en: <strong>${sig.entryWaitSecs}s</strong></div>
+          <div>Entrar en la operación en: <strong id="entry-countdown">${sig.entryWaitSecs}s</strong></div>
           <div>Precio actual: <strong>${formatPrice(asset.price, asset.decimals)}</strong></div>
         </div>
 
@@ -1609,7 +1693,8 @@
 
       seedCandles(asset, parsed);
       updateCardDOM(asset);
-      renderAnalysisModal(asset, false, customMessage);
+      const { sig } = renderAnalysisModal(asset, false, customMessage);
+      startEntryCountdown(sig.entryWaitSecs);
     }
 
     function nudgeReference(id, dir) {
@@ -1740,6 +1825,7 @@
     document.getElementById("btn-all-strategies").addEventListener("click", () => {
       state.strategy = "ALL";
       syncStrategyUI();
+      executeScan();
     });
 
     document.getElementById("analyze-btn").addEventListener("click", () => {
@@ -1748,48 +1834,7 @@
     });
 
     document.getElementById("btn-run-scan").addEventListener("click", () => {
-      closeModal("strategy-modal");
-      scanCancelled = false;
-      document.getElementById("scan-sub").textContent =
-        state.strategy === "ALL" ? "TODAS LAS ESTRATEGIAS" : `ESTRATEGIA ${state.strategy.toUpperCase()}`;
-      openModal("scan-modal");
-
-      clearTimeout(scanTimer);
-      scanTimer = setTimeout(async () => {
-        if (scanCancelled) return;
-        closeModal("scan-modal");
-
-        let usedFallback = false;
-        const asset = ASSETS.find(a => a.id === state.selectedId) || ASSETS[0];
-        if (asset.live) {
-          const ok = await fetchCryptoKlinesForAsset(asset, getBinanceInterval(state.timeframe));
-          if (!ok) usedFallback = true;
-        }
-        if (scanCancelled) return;
-
-        const { sig, nowTime } = renderAnalysisModal(asset, usedFallback);
-
-        const nowMs = Date.now();
-        const scanKey = `${asset.id}|${state.timeframe}|${sig.historyDir}|${sig.confluencia}|${sig.securityPct}`;
-        const isDuplicateBurst = lastRecordedScan.key === scanKey && (nowMs - lastRecordedScan.ts) < 4000;
-
-        if (!isDuplicateBurst) {
-          state.history.unshift({
-            symbol: asset.symbol,
-            tf: state.timeframe,
-            dir: sig.historyDir,
-            badgeClass: sig.historyBadgeClass,
-            prob: `${sig.securityPct}% (${sig.confluencia})`,
-            time: nowTime,
-            outcome: null
-          });
-          state.history = state.history.slice(0, 40);
-          localStorage.setItem("sig_hist", JSON.stringify(state.history));
-          lastRecordedScan = { key: scanKey, ts: nowMs };
-        }
-
-        openModal("result-modal");
-      }, 1500);
+      executeScan();
     });
 
     document.getElementById("btn-cancel-scan").addEventListener("click", () => {
@@ -1804,6 +1849,7 @@
     }
 
     function closeModal(id) {
+      if (id === "result-modal") stopEntryCountdown();
       const modal = document.getElementById(id);
       if (modal) modal.classList.remove("open");
     }
@@ -1818,7 +1864,7 @@
         <div><strong>Trader:</strong> ${tgUser.first_name || "Trader"}</div>
         <div><strong>Usuario:</strong> @${tgUser.username || "sin_usuario"}</div>
         <div><strong>ID:</strong> ${tgUser.id || "N/A"}</div>
-        <div><strong>Motor:</strong> Quantum HUD v3.5 • Multi-Estrategia + Bitácora Real</div>
+        <div><strong>Motor:</strong> Quantum HUD v3.6 • Contador Activo + Multi-Estrategia</div>
       `;
       openModal("profile-modal");
     });
