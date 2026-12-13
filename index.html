@@ -20,6 +20,7 @@
       --text-muted: #94a3b8;
       --green: #10b981;
       --red: #ef4444;
+      --amber: #f59e0b;
     }
 
     * {
@@ -35,15 +36,7 @@
       color: var(--text-main);
       min-height: 100vh;
       overflow-x: hidden;
-      padding-bottom: 145px;
-    }
-
-    #particles-canvas {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.55;
+      padding-bottom: 155px;
     }
 
     #splash-screen {
@@ -264,6 +257,13 @@
       box-shadow: 0 0 6px var(--green);
     }
 
+    .sim-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
     .fav-btn {
       background: none;
       border: none;
@@ -296,7 +296,7 @@
       left: 0;
       right: 0;
       z-index: 20;
-      background: linear-gradient(to top, #090611 78%, rgba(9, 6, 17, 0));
+      background: linear-gradient(to top, #090611 80%, rgba(9, 6, 17, 0));
       padding: 10px 14px 16px;
     }
 
@@ -342,7 +342,7 @@
       border-radius: 12px;
       padding: 7px 12px;
       text-align: center;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       color: #cbd5e1;
       margin-bottom: 8px;
     }
@@ -464,6 +464,14 @@
       margin-bottom: 2px;
     }
 
+    .signal-note {
+      margin-top: 12px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      text-align: left;
+    }
+
     .history-list {
       max-height: 260px;
       overflow-y: auto;
@@ -487,8 +495,6 @@
   </style>
 </head>
 <body>
-
-  <canvas id="particles-canvas"></canvas>
 
   <div id="splash-screen">
     <div class="brand-logo">SIGNAL <span>IA</span></div>
@@ -532,7 +538,7 @@
       </div>
 
       <div class="quota-banner" id="quota-banner">
-        Modo: <strong>Uso libre</strong> • Señales ilimitadas
+        <strong>Cripto:</strong> Feed vivo Binance • <strong>OTC/Índices:</strong> Referencia simulada
       </div>
 
       <button class="analyze-btn" id="analyze-btn">
@@ -578,8 +584,8 @@
       if (splash) splash.classList.add("hidden");
     }
 
-    setTimeout(hideSplash, 1600);
-    window.addEventListener("load", () => setTimeout(hideSplash, 600));
+    setTimeout(hideSplash, 1500);
+    window.addEventListener("load", () => setTimeout(hideSplash, 500));
 
     const tg = window.Telegram?.WebApp;
     if (tg) {
@@ -598,40 +604,42 @@
     };
 
     const ASSETS = [
-      { id: "EURUSD_OTC", symbol: "EUR/USD OTC", cat: "OTC", price: 1.08452, decimals: 5 },
-      { id: "GBPUSD_OTC", symbol: "GBP/USD OTC", cat: "OTC", price: 1.26730, decimals: 5 },
-      { id: "USDJPY_OTC", symbol: "USD/JPY OTC", cat: "OTC", price: 154.320, decimals: 3 },
-      { id: "DJI_OTC",    symbol: "^DJI OTC",    cat: "OTC", price: 50818.15, decimals: 2 },
-      { id: "FCHI_OTC",   symbol: "^FCHI OTC",   cat: "OTC", price: 8843.39, decimals: 2 },
-      { id: "FTSE_OTC",   symbol: "^FTSE OTC",   cat: "OTC", price: 11211.45, decimals: 2 },
-      { id: "BTCUSDT", symbol: "BTCUSD", cat: "Cripto", price: 96420.50, decimals: 2, binance: "btcusdt" },
-      { id: "ETHUSDT", symbol: "ETHUSD", cat: "Cripto", price: 3412.80,  decimals: 2, binance: "ethusdt" },
-      { id: "SOLUSDT", symbol: "SOLUSD", cat: "Cripto", price: 215.40,   decimals: 2, binance: "solusdt" },
-      { id: "XRPUSDT", symbol: "XRPUSD", cat: "Cripto", price: 2.4180,   decimals: 4, binance: "xrpusdt" },
-      { id: "DJI",   symbol: "^DJI",   cat: "Índices", price: 50370.50, decimals: 2 },
-      { id: "GSPC",  symbol: "^GSPC",  cat: "Índices", price: 7212.20,  decimals: 2 },
-      { id: "NDX",   symbol: "^NDX",   cat: "Índices", price: 22410.80, decimals: 2 },
-      { id: "GDAXI", symbol: "^GDAXI", cat: "Índices", price: 25502.06, decimals: 2 },
-      { id: "XAUUSD", symbol: "XAU/USD (Oro)",   cat: "Materias", price: 2745.60, decimals: 2 },
-      { id: "XAGUSD", symbol: "XAG/USD (Plata)", cat: "Materias", price: 31.85,   decimals: 3 },
-      { id: "USOIL",  symbol: "WTI Crudo",       cat: "Materias", price: 71.42,   decimals: 2 },
-      { id: "NATGAS", symbol: "Gas Natural",     cat: "Materias", price: 3.124,   decimals: 3 }
+      { id: "EURUSD_OTC", symbol: "EUR/USD OTC", cat: "OTC", price: 1.08452, decimals: 5, live: false },
+      { id: "GBPUSD_OTC", symbol: "GBP/USD OTC", cat: "OTC", price: 1.26730, decimals: 5, live: false },
+      { id: "USDJPY_OTC", symbol: "USD/JPY OTC", cat: "OTC", price: 154.320, decimals: 3, live: false },
+      { id: "DJI_OTC",    symbol: "^DJI OTC",    cat: "OTC", price: 50818.15, decimals: 2, live: false },
+      { id: "FCHI_OTC",   symbol: "^FCHI OTC",   cat: "OTC", price: 8843.39, decimals: 2, live: false },
+      { id: "FTSE_OTC",   symbol: "^FTSE OTC",   cat: "OTC", price: 11211.45, decimals: 2, live: false },
+      { id: "BTCUSDT", symbol: "BTCUSD", cat: "Cripto", price: 96420.50, decimals: 2, binance: "btcusdt", live: true },
+      { id: "ETHUSDT", symbol: "ETHUSD", cat: "Cripto", price: 3412.80,  decimals: 2, binance: "ethusdt", live: true },
+      { id: "SOLUSDT", symbol: "SOLUSD", cat: "Cripto", price: 215.40,   decimals: 2, binance: "solusdt", live: true },
+      { id: "XRPUSDT", symbol: "XRPUSD", cat: "Cripto", price: 2.4180,   decimals: 4, binance: "xrpusdt", live: true },
+      { id: "DJI",   symbol: "^DJI",   cat: "Índices", price: 50370.50, decimals: 2, live: false },
+      { id: "GSPC",  symbol: "^GSPC",  cat: "Índices", price: 7212.20,  decimals: 2, live: false },
+      { id: "NDX",   symbol: "^NDX",   cat: "Índices", price: 22410.80, decimals: 2, live: false },
+      { id: "GDAXI", symbol: "^GDAXI", cat: "Índices", price: 25502.06, decimals: 2, live: false },
+      { id: "XAUUSD", symbol: "XAU/USD (Oro)",   cat: "Materias", price: 2745.60, decimals: 2, live: false },
+      { id: "XAGUSD", symbol: "XAG/USD (Plata)", cat: "Materias", price: 31.85,   decimals: 3, live: false },
+      { id: "USOIL",  symbol: "WTI Crudo",       cat: "Materias", price: 71.42,   decimals: 2, live: false },
+      { id: "NATGAS", symbol: "Gas Natural",     cat: "Materias", price: 3.124,   decimals: 3, live: false }
     ];
 
-    ASSETS.forEach(asset => {
+    function seedCandles(asset, basePrice) {
       asset.candles = [];
-      let p = asset.price;
-      for (let i = 0; i < 30; i++) {
-        const vol = p * 0.0012;
+      let p = basePrice;
+      for (let i = 0; i < 35; i++) {
+        const vol = p * 0.0008;
         const open = p;
-        const close = open + (Math.random() - 0.49) * vol;
-        const high = Math.max(open, close) + Math.random() * vol * 0.6;
-        const low = Math.min(open, close) - Math.random() * vol * 0.6;
+        const close = open + (Math.random() - 0.5) * vol;
+        const high = Math.max(open, close) + Math.random() * vol * 0.5;
+        const low = Math.min(open, close) - Math.random() * vol * 0.5;
         asset.candles.push({ open, high, low, close });
         p = close;
       }
       asset.price = p;
-    });
+    }
+
+    ASSETS.forEach(asset => seedCandles(asset, asset.price));
 
     function safeLoadJSON(key, fallback) {
       try {
@@ -651,8 +659,37 @@
       history: safeLoadJSON("sig_hist", [])
     };
 
-    const streams = ASSETS.filter(a => a.binance).map(a => `${a.binance}@trade`).join("/");
-    if (streams) {
+    function applyLivePrice(asset, newPrice) {
+      if (!asset || Number.isNaN(newPrice) || newPrice <= 0) return;
+      asset.price = newPrice;
+      const last = asset.candles[asset.candles.length - 1];
+      if (last) {
+        last.close = newPrice;
+        last.high = Math.max(last.high, newPrice);
+        last.low = Math.min(last.low, newPrice);
+      }
+      updateCardDOM(asset);
+    }
+
+    async function fetchInitialCryptoPrices() {
+      const cryptoAssets = ASSETS.filter(a => a.binance);
+      await Promise.all(cryptoAssets.map(async (asset) => {
+        try {
+          const res = await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${asset.id}`);
+          if (!res.ok) return;
+          const data = await res.json();
+          const p = parseFloat(data.price);
+          if (!Number.isNaN(p) && p > 0) {
+            seedCandles(asset, p);
+            updateCardDOM(asset);
+          }
+        } catch (e) {}
+      }));
+    }
+
+    function connectCryptoStream() {
+      const streams = ASSETS.filter(a => a.binance).map(a => `${a.binance}@trade`).join("/");
+      if (!streams) return;
       try {
         const ws = new WebSocket(`wss://stream.binance.com:9443/stream?streams=${streams}`);
         ws.onmessage = (event) => {
@@ -661,24 +698,15 @@
           const sym = msg.data.s;
           const newPrice = parseFloat(msg.data.p);
           const asset = ASSETS.find(a => a.id === sym);
-          if (asset && !Number.isNaN(newPrice)) {
-            asset.price = newPrice;
-            const last = asset.candles[asset.candles.length - 1];
-            last.close = newPrice;
-            last.high = Math.max(last.high, newPrice);
-            last.low = Math.min(last.low, newPrice);
-            updateCardDOM(asset);
-          }
+          if (asset) applyLivePrice(asset, newPrice);
         };
-      } catch (e) {
-        console.warn("WebSocket en modo respaldo local");
-      }
+      } catch (e) {}
     }
 
     setInterval(() => {
       ASSETS.forEach(asset => {
-        if (!asset.binance) {
-          const delta = (Math.random() - 0.495) * (asset.price * 0.00045);
+        if (!asset.live) {
+          const delta = (Math.random() - 0.495) * (asset.price * 0.00035);
           asset.price += delta;
           const last = asset.candles[asset.candles.length - 1];
           last.close = asset.price;
@@ -687,15 +715,15 @@
           updateCardDOM(asset);
         }
       });
-    }, 1400);
+    }, 1500);
 
     setInterval(() => {
       ASSETS.forEach(asset => {
         const prev = asset.candles[asset.candles.length - 1].close;
         asset.candles.push({ open: prev, high: prev, low: prev, close: prev });
-        if (asset.candles.length > 40) asset.candles.shift();
+        if (asset.candles.length > 45) asset.candles.shift();
       });
-    }, 6000);
+    }, 8000);
 
     function formatPrice(val, dec) {
       return val.toLocaleString("es-ES", {
@@ -797,6 +825,8 @@
       grid.innerHTML = filtered.map(a => {
         const isSel = a.id === state.selectedId;
         const isFav = state.favorites.includes(a.id);
+        const dotClass = a.live ? "live-dot" : "sim-dot";
+        const dotTitle = a.live ? "Feed en vivo" : "Referencia simulada";
         return `
           <div class="asset-card ${isSel ? "selected" : ""}" data-id="${a.id}" onclick="selectAsset('${a.id}')">
             <div class="card-top">
@@ -805,7 +835,7 @@
                 <span class="name">${a.symbol}</span>
               </div>
               <div class="card-right-icons">
-                <span class="live-dot"></span>
+                <span class="${dotClass}" title="${dotTitle}"></span>
                 <button class="fav-btn ${isFav ? "active" : ""}" onclick="toggleFav(event, '${a.id}')">
                   ${isFav ? "★" : "☆"}
                 </button>
@@ -818,6 +848,63 @@
       }).join("");
 
       filtered.forEach(drawCandles);
+    }
+
+    function calcEMA(values, period) {
+      if (!values.length) return 0;
+      const k = 2 / (period + 1);
+      let ema = values[0];
+      for (let i = 1; i < values.length; i++) {
+        ema = values[i] * k + ema * (1 - k);
+      }
+      return ema;
+    }
+
+    function calcRSI(closes, period = 14) {
+      if (closes.length <= period) return 50;
+      let gains = 0;
+      let losses = 0;
+      for (let i = closes.length - period; i < closes.length; i++) {
+        const diff = closes[i] - closes[i - 1];
+        if (diff >= 0) gains += diff;
+        else losses += Math.abs(diff);
+      }
+      if (losses === 0) return 75;
+      const rs = (gains / period) / (losses / period);
+      return Math.round(100 - 100 / (1 + rs));
+    }
+
+    function computeTechnicalSignal(asset) {
+      const closes = asset.candles.map(c => c.close);
+      const emaFast = calcEMA(closes.slice(-20), 7);
+      const emaSlow = calcEMA(closes.slice(-25), 21);
+      const rsi = calcRSI(closes, 14);
+      const last = asset.candles[asset.candles.length - 1] || { open: asset.price, close: asset.price };
+      const lastBull = last.close >= last.open;
+
+      let score = 0;
+      if (emaFast > emaSlow) score += 2;
+      else if (emaFast < emaSlow) score -= 2;
+
+      if (rsi < 32) score += 2;
+      else if (rsi > 68) score -= 2;
+      else if (rsi < 48) score += 1;
+      else if (rsi > 52) score -= 1;
+
+      score += lastBull ? 1 : -1;
+
+      const isBuy = score >= 0;
+      const strength = Math.min(91, 66 + Math.abs(score) * 5);
+      const feedLabel = asset.live ? "Feed real" : "Simulado / Ref.";
+
+      return {
+        isBuy,
+        dirText: isBuy ? "COMPRA (CALL)" : "VENTA (PUT)",
+        prob: `${strength}%`,
+        rsi,
+        feedLabel,
+        summary: `EMA7 ${emaFast >= emaSlow ? "sobre" : "bajo"} EMA21 • RSI ${rsi}`
+      };
     }
 
     document.getElementById("category-bar").addEventListener("click", (e) => {
@@ -862,31 +949,30 @@
 
     document.getElementById("analyze-btn").addEventListener("click", () => {
       const asset = ASSETS.find(a => a.id === state.selectedId) || ASSETS[0];
-      const recent = asset.candles.slice(-5);
-      const avgMove = recent.reduce((acc, c) => acc + (c.close - c.open), 0);
-      const isBuy = avgMove >= 0 ? Math.random() < 0.62 : Math.random() < 0.38;
-      const dirText = isBuy ? "COMPRA (CALL)" : "VENTA (PUT)";
-      const prob = (76 + Math.floor(Math.random() * 17)) + "%";
+      const sig = computeTechnicalSignal(asset);
       const nowTime = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
 
       document.getElementById("res-asset-title").textContent = `${asset.symbol} • ${state.timeframe}`;
       document.getElementById("res-content").innerHTML = `
-        <div style="font-size:0.8rem;color:var(--text-muted);">Señal Estimada</div>
-        <div class="signal-dir ${isBuy ? "buy" : "sell"}">${dirText}</div>
-        <div style="font-size:0.82rem;color:#cbd5e1;">Precio ref: <strong>${formatPrice(asset.price, asset.decimals)}</strong></div>
+        <div style="font-size:0.8rem;color:var(--text-muted);">Lectura Técnica (${sig.feedLabel})</div>
+        <div class="signal-dir ${sig.isBuy ? "buy" : "sell"}">${sig.dirText}</div>
+        <div style="font-size:0.82rem;color:#cbd5e1;">Precio actual: <strong>${formatPrice(asset.price, asset.decimals)}</strong></div>
         <div class="signal-meta">
-          <div class="meta-item"><span>Probabilidad</span><strong>${prob}</strong></div>
+          <div class="meta-item"><span>Afinidad</span><strong>${sig.prob}</strong></div>
           <div class="meta-item"><span>Expiración</span><strong>${state.timeframe}</strong></div>
-          <div class="meta-item"><span>Hora</span><strong>${nowTime}</strong></div>
+          <div class="meta-item"><span>RSI (14)</span><strong>${sig.rsi}</strong></div>
+        </div>
+        <div class="signal-note">
+          <strong>Base:</strong> ${sig.summary}. Pocket Option y Exnova no proveen feed OTC público directo en web; valida siempre el gráfico del bróker y tu gestión de riesgo antes de entrar en real.
         </div>
       `;
 
       state.history.unshift({
         symbol: asset.symbol,
         tf: state.timeframe,
-        dir: isBuy ? "COMPRA" : "VENTA",
-        isBuy,
-        prob,
+        dir: sig.isBuy ? "COMPRA" : "VENTA",
+        isBuy: sig.isBuy,
+        prob: sig.prob,
         time: nowTime
       });
       state.history = state.history.slice(0, 30);
@@ -921,13 +1007,15 @@
         <div><strong>Nombre:</strong> ${tgUser.first_name || "Trader"}</div>
         <div><strong>Usuario:</strong> @${tgUser.username || "sin_usuario"}</div>
         <div><strong>ID:</strong> ${tgUser.id || "N/A"}</div>
-        <div><strong>Plan:</strong> Uso libre</div>
+        <div><strong>Modo:</strong> Análisis técnico + Cripto en vivo</div>
       `;
       openModal("profile-modal");
     });
 
     updateAnalyzeLabel();
     renderGrid();
+    fetchInitialCryptoPrices();
+    connectCryptoStream();
     setTimeout(hideSplash, 450);
   </script>
 </body>
