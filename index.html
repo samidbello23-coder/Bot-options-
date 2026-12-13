@@ -435,6 +435,18 @@
       margin-bottom: 14px;
     }
 
+    .pre-signal-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-top: 6px;
+      background: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      color: #e9d5ff;
+    }
+
     .signal-dir {
       font-size: 1.55rem;
       font-weight: 800;
@@ -617,7 +629,7 @@
     </div>
 
     <div class="search-box" id="search-box">
-      <input type="text" id="search-input" placeholder="Buscar activo (ej. BTCUSD, ^DJI, EURUSD)..." />
+      <input type="text" id="search-input" placeholder="Buscar activo (ej. BTCUSD, CAD/JPY OTC, EURUSD)..." />
     </div>
 
     <div class="assets-grid" id="assets-grid"></div>
@@ -704,6 +716,10 @@
       { id: "EURUSD_OTC", symbol: "EUR/USD OTC", cat: "OTC", price: 1.09385, decimals: 5, live: false },
       { id: "GBPUSD_OTC", symbol: "GBP/USD OTC", cat: "OTC", price: 1.26730, decimals: 5, live: false },
       { id: "USDJPY_OTC", symbol: "USD/JPY OTC", cat: "OTC", price: 154.320, decimals: 3, live: false },
+      { id: "CADJPY_OTC", symbol: "CAD/JPY OTC", cat: "OTC", price: 109.750, decimals: 3, live: false },
+      { id: "AUDUSD_OTC", symbol: "AUD/USD OTC", cat: "OTC", price: 0.65840, decimals: 5, live: false },
+      { id: "EURGBP_OTC", symbol: "EUR/GBP OTC", cat: "OTC", price: 0.86320, decimals: 5, live: false },
+      { id: "NZDUSD_OTC", symbol: "NZD/USD OTC", cat: "OTC", price: 0.59410, decimals: 5, live: false },
       { id: "DJI_OTC",    symbol: "^DJI OTC",    cat: "OTC", price: 50818.15, decimals: 2, live: false },
       { id: "FCHI_OTC",   symbol: "^FCHI OTC",   cat: "OTC", price: 8843.39, decimals: 2, live: false },
       { id: "FTSE_OTC",   symbol: "^FTSE OTC",   cat: "OTC", price: 11211.45, decimals: 2, live: false },
@@ -775,30 +791,43 @@
       updateCardDOM(asset);
     }
 
-    async function fetchCryptoKlinesForAsset(asset, interval) {
-      if (!asset || !asset.binance) return;
+    async function fetchWithTimeout(url, ms = 3500) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ms);
       try {
-        const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=${asset.id}&interval=${interval}&limit=40`);
-        if (!res.ok) return;
+        return await fetch(url, { signal: ctrl.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function fetchCryptoKlinesForAsset(asset, interval) {
+      if (!asset || !asset.binance) return false;
+      try {
+        const res = await fetchWithTimeout(`https://api.binance.com/api/v3/klines?symbol=${asset.id}&interval=${interval}&limit=40`);
+        if (!res.ok) return false;
         const rows = await res.json();
-        if (!Array.isArray(rows) || !rows.length) return;
-        asset.candles = rows.map(r => ({
+        if (!Array.isArray(rows) || !rows.length) return false;
+        const parsed = rows.map(r => ({
           open: parseFloat(r[1]),
           high: parseFloat(r[2]),
           low: parseFloat(r[3]),
           close: parseFloat(r[4])
         })).filter(c => !Number.isNaN(c.close) && c.close > 0);
-        if (asset.candles.length) {
-          asset.price = asset.candles[asset.candles.length - 1].close;
-          updateCardDOM(asset);
-        }
-      } catch (e) {}
+        if (!parsed.length) return false;
+        asset.candles = parsed;
+        asset.price = parsed[parsed.length - 1].close;
+        updateCardDOM(asset);
+        return true;
+      } catch (e) {
+        return false;
+      }
     }
 
     async function syncAllCryptoKlines() {
       const interval = getBinanceInterval(state.timeframe);
       const cryptoAssets = ASSETS.filter(a => a.binance);
-      await Promise.all(cryptoAssets.map(a => fetchCryptoKlinesForAsset(a, interval)));
+      await Promise.allSettled(cryptoAssets.map(a => fetchCryptoKlinesForAsset(a, interval)));
     }
 
     function connectCryptoStream() {
@@ -807,12 +836,14 @@
       try {
         const ws = new WebSocket(`wss://stream.binance.com:9443/stream?streams=${streams}`);
         ws.onmessage = (event) => {
-          const msg = JSON.parse(event.data);
-          if (!msg.data) return;
-          const sym = msg.data.s;
-          const newPrice = parseFloat(msg.data.p);
-          const asset = ASSETS.find(a => a.id === sym);
-          if (asset) applyLivePrice(asset, newPrice);
+          try {
+            const msg = JSON.parse(event.data);
+            if (!msg.data) return;
+            const sym = msg.data.s;
+            const newPrice = parseFloat(msg.data.p);
+            const asset = ASSETS.find(a => a.id === sym);
+            if (asset) applyLivePrice(asset, newPrice);
+          } catch (e) {}
         };
       } catch (e) {}
     }
@@ -1008,7 +1039,7 @@
       return "NEUTRO";
     }
 
-    function computeTechnicalSignal(asset) {
+    function computeTechnicalSignal(asset, usedFallback = false) {
       const closes = asset.candles.map(c => c.close);
       const emaFast = calcEMA(closes.slice(-20), 7);
       const emaSlow = calcEMA(closes.slice(-25), 21);
@@ -1030,6 +1061,13 @@
       const opposingCount = isBuy ? sellVotes : buyVotes;
       const hasStrongConfluence = alignedCount >= 3;
 
+      const emaGapRatio = emaSlow > 0 ? Math.abs(emaFast - emaSlow) / emaSlow : 0;
+      const nearEmaCross = emaGapRatio < 0.00035;
+      const nearRsiZone = rsi <= 38 || rsi >= 62;
+      const preSignalStatus = (nearEmaCross || nearRsiZone)
+        ? `Pre-señal / Vigilancia (${nearEmaCross ? "EMA 7/21 cerca" : "RSI en zona"})`
+        : "Lectura activa en vela";
+
       let securityPct;
       if (!hasStrongConfluence) {
         const rawSplit = 56 + (alignedCount - opposingCount) * 4;
@@ -1040,7 +1078,9 @@
         securityPct = Math.min(92, 72 + bonus + spreadBonus);
       }
 
-      const feedLabel = asset.live ? `Binance (${getBinanceInterval(state.timeframe)})` : "Ref. manual / Sim.";
+      const feedLabel = asset.live
+        ? (usedFallback ? `Binance (${getBinanceInterval(state.timeframe)}) • Caché/Ref.` : `Binance (${getBinanceInterval(state.timeframe)})`)
+        : "Ref. manual / Sim.";
 
       return {
         isBuy,
@@ -1049,6 +1089,7 @@
         confluencia: `${alignedCount}/4`,
         alignedCount,
         hasStrongConfluence,
+        preSignalStatus,
         rsi,
         feedLabel,
         indicators: [
@@ -1060,8 +1101,8 @@
       };
     }
 
-    function renderAnalysisModal(asset) {
-      const sig = computeTechnicalSignal(asset);
+    function renderAnalysisModal(asset, usedFallback = false) {
+      const sig = computeTechnicalSignal(asset, usedFallback);
       const nowTime = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
       const indHTML = sig.indicators.map(ind => `
@@ -1089,7 +1130,8 @@
       document.getElementById("res-content").innerHTML = `
         <div style="font-size:0.78rem;color:var(--text-muted);">Lectura Técnica (${sig.feedLabel}) • ${nowTime}</div>
         <div class="signal-dir ${sig.isBuy ? "buy" : "sell"}">${sig.dirText}</div>
-        <div style="font-size:0.82rem;color:#cbd5e1;">Precio ref.: <strong>${formatPrice(asset.price, asset.decimals)}</strong></div>
+        <div class="pre-signal-pill">${sig.preSignalStatus}</div>
+        <div style="font-size:0.82rem;color:#cbd5e1;margin-top:8px;">Precio ref.: <strong>${formatPrice(asset.price, asset.decimals)}</strong></div>
         ${alertHTML}
         <div class="signal-meta">
           <div class="meta-item"><span>Seguridad</span><strong>${sig.securityPct}%</strong></div>
@@ -1116,7 +1158,7 @@
 
       seedCandles(asset, parsed);
       updateCardDOM(asset);
-      renderAnalysisModal(asset);
+      renderAnalysisModal(asset, false);
     }
 
     document.getElementById("category-bar").addEventListener("click", (e) => {
@@ -1164,24 +1206,32 @@
     }
 
     document.getElementById("analyze-btn").addEventListener("click", async () => {
-      const asset = ASSETS.find(a => a.id === state.selectedId) || ASSETS[0];
-      if (asset.live) {
-        await fetchCryptoKlinesForAsset(asset, getBinanceInterval(state.timeframe));
+      const btn = document.getElementById("analyze-btn");
+      btn.disabled = true;
+      let usedFallback = false;
+      try {
+        const asset = ASSETS.find(a => a.id === state.selectedId) || ASSETS[0];
+        if (asset.live) {
+          const ok = await fetchCryptoKlinesForAsset(asset, getBinanceInterval(state.timeframe));
+          if (!ok) usedFallback = true;
+        }
+        const { sig, nowTime } = renderAnalysisModal(asset, usedFallback);
+
+        state.history.unshift({
+          symbol: asset.symbol,
+          tf: state.timeframe,
+          dir: sig.isBuy ? "COMPRA" : "VENTA",
+          isBuy: sig.isBuy,
+          prob: `${sig.securityPct}%`,
+          time: nowTime
+        });
+        state.history = state.history.slice(0, 30);
+        localStorage.setItem("sig_hist", JSON.stringify(state.history));
+
+        openModal("result-modal");
+      } finally {
+        btn.disabled = false;
       }
-      const { sig, nowTime } = renderAnalysisModal(asset);
-
-      state.history.unshift({
-        symbol: asset.symbol,
-        tf: state.timeframe,
-        dir: sig.isBuy ? "COMPRA" : "VENTA",
-        isBuy: sig.isBuy,
-        prob: `${sig.securityPct}%`,
-        time: nowTime
-      });
-      state.history = state.history.slice(0, 30);
-      localStorage.setItem("sig_hist", JSON.stringify(state.history));
-
-      openModal("result-modal");
     });
 
     document.getElementById("btn-history").addEventListener("click", () => {
@@ -1210,7 +1260,7 @@
         <div><strong>Nombre:</strong> ${tgUser.first_name || "Trader"}</div>
         <div><strong>Usuario:</strong> @${tgUser.username || "sin_usuario"}</div>
         <div><strong>ID:</strong> ${tgUser.id || "N/A"}</div>
-        <div><strong>Modo:</strong> Klines Cripto + Ref. Sincronizable + 3/4</div>
+        <div><strong>Modo:</strong> +OTC + Pre-señal + Respaldo</div>
       `;
       openModal("profile-modal");
     });
