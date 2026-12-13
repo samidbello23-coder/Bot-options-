@@ -536,7 +536,7 @@
     }
 
     .signal-dir {
-      font-size: 1.24rem;
+      font-size: 1.2rem;
       font-weight: 900;
       letter-spacing: 0.5px;
       line-height: 1.15;
@@ -598,7 +598,7 @@
       display: inline-block;
       padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.69rem;
+      font-size: 0.68rem;
       font-weight: 700;
       margin-top: 4px;
       background: rgba(34, 211, 238, 0.12);
@@ -665,14 +665,14 @@
       border: 1px solid rgba(139, 92, 246, 0.15);
       border-radius: 10px;
       padding: 7px 9px;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 4px;
     }
 
-    .ind-chip strong { font-size: 0.69rem; }
+    .ind-chip strong { font-size: 0.68rem; }
     .tag-buy { color: var(--green); }
     .tag-sell { color: var(--red); }
     .tag-neu { color: var(--amber); }
@@ -750,6 +750,18 @@
       text-align: left;
     }
 
+    .winrate-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(24, 19, 46, 0.95);
+      border: 1px solid var(--border-cyan);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+    }
+
     .history-list {
       max-height: 270px;
       overflow-y: auto;
@@ -762,11 +774,42 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       background: rgba(22, 17, 44, 0.9);
       border: 1px solid var(--border-glass);
       padding: 10px 12px;
       border-radius: 12px;
-      font-size: 0.83rem;
+      font-size: 0.81rem;
+    }
+
+    .outcome-btns {
+      display: flex;
+      gap: 5px;
+      margin-top: 4px;
+      justify-content: flex-end;
+    }
+
+    .out-btn {
+      border: 1px solid var(--border-glass);
+      background: #17122e;
+      color: var(--text-dim);
+      border-radius: 7px;
+      padding: 3px 7px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .out-btn.win-active {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--green);
+      color: #6ee7b7;
+    }
+
+    .out-btn.loss-active {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: var(--red);
+      color: #fca5a5;
     }
 
     .badge-buy { color: var(--green); font-weight: 800; }
@@ -788,11 +831,11 @@
         <div class="brand-logo">SIGNAL <span>IA</span></div>
         <div class="hud-status">
           <span class="pulse-beacon"></span>
-          <span>MOTOR IA ACTIVO • V3.3</span>
+          <span>MOTOR IA • 6 FACTORES V3.4</span>
         </div>
       </div>
       <div class="top-actions">
-        <button class="icon-btn" id="btn-history" title="Historial de señales">🕒</button>
+        <button class="icon-btn" id="btn-history" title="Bitácora y Winrate real">🕒</button>
         <button class="icon-btn" id="btn-profile" title="Perfil">👤</button>
       </div>
     </header>
@@ -825,7 +868,7 @@
       </div>
 
       <div class="quota-banner">
-        <span class="cyan">Filtro estricto 3/4:</span> Sin confluencia marca ESPERA • <span class="cyan">OTC:</span> Pegado 1 toque
+        <span class="cyan">6 Factores:</span> EMA 7/21/50 + RSI + Bollinger + Volatilidad • <span class="cyan">Mínimo 4/6</span>
       </div>
 
       <button class="analyze-btn" id="analyze-btn">
@@ -848,9 +891,10 @@
   <div class="modal-backdrop" id="history-modal">
     <div class="modal-card">
       <div class="modal-header">
-        <div class="modal-title">Historial de Señales</div>
+        <div class="modal-title">Bitácora & Winrate Real</div>
         <button class="close-modal" onclick="closeModal('history-modal')">✕</button>
       </div>
+      <div class="winrate-bar" id="winrate-summary"></div>
       <div class="history-list" id="history-list"></div>
     </div>
   </div>
@@ -920,7 +964,7 @@
     function seedCandles(asset, basePrice) {
       asset.candles = [];
       let p = basePrice;
-      for (let i = 0; i < 35; i++) {
+      for (let i = 0; i < 60; i++) {
         const vol = p * 0.00055;
         const open = p;
         const close = open + (Math.random() - 0.5) * vol;
@@ -986,7 +1030,7 @@
     async function fetchCryptoKlinesForAsset(asset, interval) {
       if (!asset || !asset.binance) return false;
       try {
-        const res = await fetchWithTimeout(`https://api.binance.com/api/v3/klines?symbol=${asset.id}&interval=${interval}&limit=40`);
+        const res = await fetchWithTimeout(`https://api.binance.com/api/v3/klines?symbol=${asset.id}&interval=${interval}&limit=65`);
         if (!res.ok) return false;
         const rows = await res.json();
         if (!Array.isArray(rows) || !rows.length) return false;
@@ -1049,7 +1093,7 @@
         if (!asset.live) {
           const prev = asset.candles[asset.candles.length - 1].close;
           asset.candles.push({ open: prev, high: prev, low: prev, close: prev });
-          if (asset.candles.length > 45) asset.candles.shift();
+          if (asset.candles.length > 65) asset.candles.shift();
         }
       });
     }, 8000);
@@ -1209,6 +1253,19 @@
       return Math.round(100 - 100 / (1 + rs));
     }
 
+    function calcBollinger(closes, period = 20, mult = 2) {
+      const slice = closes.slice(-period);
+      if (!slice.length) return { upper: 0, mid: 0, lower: 0 };
+      const mean = slice.reduce((acc, v) => acc + v, 0) / slice.length;
+      const variance = slice.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / slice.length;
+      const std = Math.sqrt(variance);
+      return {
+        upper: mean + mult * std,
+        mid: mean,
+        lower: mean - mult * std
+      };
+    }
+
     function tagClass(vote) {
       if (vote > 0) return "tag-buy";
       if (vote < 0) return "tag-sell";
@@ -1224,8 +1281,11 @@
     function computeTechnicalSignal(asset, usedFallback = false) {
       const closes = asset.candles.map(c => c.close);
       const emaFast = calcEMA(closes.slice(-20), 7);
-      const emaSlow = calcEMA(closes.slice(-25), 21);
+      const emaSlow = calcEMA(closes.slice(-30), 21);
+      const emaMacro = calcEMA(closes.slice(-55), 50);
       const rsi = calcRSI(closes, 14);
+      const bb = calcBollinger(closes, 20, 2);
+
       const last = asset.candles[asset.candles.length - 1] || { open: asset.price, close: asset.price, high: asset.price, low: asset.price };
       const prevClose = closes.length >= 5 ? closes[closes.length - 5] : closes[0];
       const momentum = asset.price - prevClose;
@@ -1234,38 +1294,51 @@
       const bodySize = Math.abs(last.close - last.open);
       const bodyRatio = bodySize / candleRange;
 
+      const recentRanges = asset.candles.slice(-14).map(c => Math.max(0, (c.high || c.close) - (c.low || c.open)));
+      const avgRange = recentRanges.length ? recentRanges.reduce((a, b) => a + b, 0) / recentRanges.length : candleRange;
+      const isFlatMarket = asset.price > 0 && (avgRange / asset.price) < 0.00012;
+
       const emaVote = emaFast > emaSlow ? 1 : (emaFast < emaSlow ? -1 : 0);
-      const rsiVote = rsi < 33 ? 1 : (rsi > 67 ? -1 : (rsi < 47 ? 1 : (rsi > 53 ? -1 : 0)));
+      const macroVote = asset.price > emaMacro ? 1 : (asset.price < emaMacro ? -1 : 0);
+      const rsiVote = rsi < 32 ? 1 : (rsi > 68 ? -1 : (rsi < 46 ? 1 : (rsi > 54 ? -1 : 0)));
+
+      const bbSpan = Math.max(1e-9, bb.upper - bb.lower);
+      const bbPos = (asset.price - bb.lower) / bbSpan;
+      const bbVote = bbPos <= 0.18 ? 1 : (bbPos >= 0.82 ? -1 : (asset.price > bb.mid && bbPos < 0.72 ? 1 : (asset.price < bb.mid && bbPos > 0.28 ? -1 : 0)));
+
       const momVote = momentum > 0 ? 1 : (momentum < 0 ? -1 : 0);
       const candleVote = bodyRatio < 0.18
         ? 0
         : (last.close > last.open ? 1 : (last.close < last.open ? -1 : 0));
 
-      const buyVotes = [emaVote, rsiVote, momVote, candleVote].filter(v => v > 0).length;
-      const sellVotes = [emaVote, rsiVote, momVote, candleVote].filter(v => v < 0).length;
-      const neutralVotes = 4 - (buyVotes + sellVotes);
+      const votes = [emaVote, macroVote, rsiVote, bbVote, momVote, candleVote];
+      const buyVotes = votes.filter(v => v > 0).length;
+      const sellVotes = votes.filter(v => v < 0).length;
+      const neutralVotes = 6 - (buyVotes + sellVotes);
 
       const isBuy = buyVotes >= sellVotes;
       const alignedCount = isBuy ? buyVotes : sellVotes;
       const opposingCount = isBuy ? sellVotes : buyVotes;
-      const hasStrongConfluence = alignedCount >= 3;
+      const hasStrongConfluence = alignedCount >= 4 && !isFlatMarket;
 
       const emaGapRatio = emaSlow > 0 ? Math.abs(emaFast - emaSlow) / emaSlow : 0;
       const nearEmaCross = emaGapRatio < 0.00035;
-      const nearRsiZone = rsi <= 38 || rsi >= 62;
-      const preSignalStatus = (nearEmaCross || nearRsiZone)
-        ? `Pre-señal / Vigilancia (${nearEmaCross ? "EMA 7/21 cerca" : "RSI en zona"})`
-        : "Lectura activa en vela";
+      const nearRsiZone = rsi <= 36 || rsi >= 64;
+      const preSignalStatus = isFlatMarket
+        ? "Mercado lateral / rango estrecho"
+        : ((nearEmaCross || nearRsiZone)
+          ? `Pre-señal / Vigilancia (${nearEmaCross ? "EMA 7/21 cerca" : "RSI extremo"})`
+          : "Lectura activa en vela");
 
-      const rsiStrength = Math.min(6, Math.round(Math.abs(rsi - 50) / 4));
-      const trendBonus = Math.min(5, Math.round(emaGapRatio * 4000));
+      const rsiStrength = Math.min(5, Math.round(Math.abs(rsi - 50) / 5));
+      const trendBonus = Math.min(4, Math.round(emaGapRatio * 3500));
 
       let securityPct;
       if (!hasStrongConfluence) {
-        const score = 46 + alignedCount * 6 - opposingCount * 4 - neutralVotes * 2 + Math.floor(rsiStrength / 2);
-        securityPct = Math.max(42, Math.min(61, score));
+        const raw = 44 + alignedCount * 4 - opposingCount * 3 - neutralVotes * 2;
+        securityPct = Math.max(40, Math.min(62, raw));
       } else {
-        const base = alignedCount === 4 ? 79 : 71;
+        const base = alignedCount === 6 ? 83 : (alignedCount === 5 ? 77 : 71);
         securityPct = Math.min(91, base + rsiStrength + trendBonus);
       }
 
@@ -1288,15 +1361,18 @@
         historyDir,
         historyBadgeClass,
         securityPct,
-        confluencia: `${alignedCount}/4`,
+        confluencia: `${alignedCount}/6`,
         alignedCount,
         hasStrongConfluence,
+        isFlatMarket,
         preSignalStatus,
         rsi,
         feedLabel,
         indicators: [
           { name: "EMA 7/21", vote: emaVote },
+          { name: "Tend. EMA 50", vote: macroVote },
           { name: "RSI (14)", vote: rsiVote },
+          { name: "Bollinger (20)", vote: bbVote },
           { name: "Momentum", vote: momVote },
           { name: "Vela actual", vote: candleVote }
         ]
@@ -1315,9 +1391,14 @@
         </div>
       `).join("");
 
-      const alertHTML = sig.hasStrongConfluence
-        ? `<div class="confluence-ok"><strong>Confluencia sólida (${sig.confluencia}):</strong> al menos 3 de 4 indicadores respaldan la misma dirección.</div>`
-        : `<div class="confluence-alert"><strong>Filtro 3/4 activo (${sig.confluencia}):</strong> señales divididas o vela indecisa. Conviene esperar mejor alineación antes de operar.</div>`;
+      let alertHTML;
+      if (sig.isFlatMarket) {
+        alertHTML = `<div class="confluence-alert"><strong>Filtro de volatilidad activo:</strong> rango de velas demasiado estrecho (mercado lateral). Evita operar hasta que entre impulso.</div>`;
+      } else if (sig.hasStrongConfluence) {
+        alertHTML = `<div class="confluence-ok"><strong>Confluencia sólida (${sig.confluencia}):</strong> al menos 4 de 6 factores respaldan la misma dirección.</div>`;
+      } else {
+        alertHTML = `<div class="confluence-alert"><strong>Filtro 4/6 activo (${sig.confluencia}):</strong> señales divididas o vela indecisa. Conviene esperar mejor alineación.</div>`;
+      }
 
       const syncHTML = !asset.live ? `
         <div class="ref-sync-box">
@@ -1358,7 +1439,7 @@
         <div class="ind-list">${indHTML}</div>
         ${syncHTML}
         <div class="signal-note">
-          El % indica alineación técnica actual (RSI ${sig.rsi}), no un winrate garantizado. Registra tus resultados reales en demo para medir tu efectividad efectiva.
+          El % refleja coincidencia técnica (RSI ${sig.rsi}), no probabilidad garantizada. Marca Ganada/Perdida en tu bitácora (🕒) para medir tu Winrate real en demo.
         </div>
       `;
 
@@ -1425,6 +1506,55 @@
         const fb = document.getElementById("sync-feedback");
         if (fb) fb.textContent = "Permiso denegado: mantén pulsado el campo y pega.";
       }
+    }
+
+    function setHistoryOutcome(index, outcome) {
+      if (!state.history[index]) return;
+      state.history[index].outcome = state.history[index].outcome === outcome ? null : outcome;
+      localStorage.setItem("sig_hist", JSON.stringify(state.history));
+      renderHistoryModal();
+    }
+
+    function renderHistoryModal() {
+      const list = document.getElementById("history-list");
+      const summary = document.getElementById("winrate-summary");
+
+      const wins = state.history.filter(i => i.outcome === "win").length;
+      const losses = state.history.filter(i => i.outcome === "loss").length;
+      const totalClosed = wins + losses;
+      const winrate = totalClosed > 0 ? ((wins / totalClosed) * 100).toFixed(1) : "0.0";
+
+      summary.innerHTML = `
+        <div><strong>Winrate real:</strong> ${winrate}% (${wins}G / ${losses}P)</div>
+        <div style="font-size:0.71rem;color:var(--neon-cyan);">${totalClosed} cerradas</div>
+      `;
+
+      if (!state.history.length) {
+        list.innerHTML = `<div style="text-align:center;color:var(--text-dim);padding:18px;font-size:0.84rem;">Aún no has generado señales.</div>`;
+        return;
+      }
+
+      list.innerHTML = state.history.map((item, idx) => {
+        const cls = item.badgeClass || (item.isBuy ? "badge-buy" : "badge-sell");
+        const winCls = item.outcome === "win" ? "win-active" : "";
+        const lossCls = item.outcome === "loss" ? "loss-active" : "";
+        return `
+          <div class="history-item">
+            <div>
+              <strong>${item.symbol}</strong>
+              <div style="font-size:0.73rem;color:var(--text-dim);">${item.tf} • ${item.time}</div>
+            </div>
+            <div style="text-align:right;">
+              <span class="${cls}">${item.dir}</span>
+              <div style="font-size:0.72rem;color:var(--text-dim);">${item.prob}</div>
+              <div class="outcome-btns">
+                <button class="out-btn ${winCls}" onclick="setHistoryOutcome(${idx}, 'win')">✓ Ganada</button>
+                <button class="out-btn ${lossCls}" onclick="setHistoryOutcome(${idx}, 'loss')">✕ Perdida</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     document.getElementById("category-bar").addEventListener("click", (e) => {
@@ -1494,9 +1624,10 @@
             dir: sig.historyDir,
             badgeClass: sig.historyBadgeClass,
             prob: `${sig.securityPct}% (${sig.confluencia})`,
-            time: nowTime
+            time: nowTime,
+            outcome: null
           });
-          state.history = state.history.slice(0, 30);
+          state.history = state.history.slice(0, 40);
           localStorage.setItem("sig_hist", JSON.stringify(state.history));
           lastRecordedScan = { key: scanKey, ts: nowMs };
         }
@@ -1508,26 +1639,7 @@
     });
 
     document.getElementById("btn-history").addEventListener("click", () => {
-      const list = document.getElementById("history-list");
-      if (!state.history.length) {
-        list.innerHTML = `<div style="text-align:center;color:var(--text-dim);padding:18px;font-size:0.84rem;">Aún no has generado señales.</div>`;
-      } else {
-        list.innerHTML = state.history.map(item => {
-          const cls = item.badgeClass || (item.isBuy ? "badge-buy" : "badge-sell");
-          return `
-            <div class="history-item">
-              <div>
-                <strong>${item.symbol}</strong>
-                <div style="font-size:0.73rem;color:var(--text-dim);">${item.tf} • ${item.time}</div>
-              </div>
-              <div style="text-align:right;">
-                <span class="${cls}">${item.dir}</span>
-                <div style="font-size:0.73rem;color:var(--text-dim);">${item.prob}</div>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
+      renderHistoryModal();
       openModal("history-modal");
     });
 
@@ -1536,7 +1648,7 @@
         <div><strong>Trader:</strong> ${tgUser.first_name || "Trader"}</div>
         <div><strong>Usuario:</strong> @${tgUser.username || "sin_usuario"}</div>
         <div><strong>ID:</strong> ${tgUser.id || "N/A"}</div>
-        <div><strong>Terminal:</strong> Quantum HUD v3.3 • Filtro Estricto 3/4</div>
+        <div><strong>Motor:</strong> Quantum HUD v3.4 • 6 Factores + Bitácora Real</div>
       `;
       openModal("profile-modal");
     });
