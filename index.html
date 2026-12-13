@@ -536,9 +536,9 @@
     }
 
     .signal-dir {
-      font-size: 1.38rem;
+      font-size: 1.24rem;
       font-weight: 900;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       line-height: 1.15;
     }
 
@@ -550,6 +550,11 @@
     .signal-dir.sell {
       color: var(--red);
       text-shadow: 0 0 16px rgba(239, 68, 68, 0.35);
+    }
+
+    .signal-dir.wait {
+      color: var(--amber);
+      text-shadow: 0 0 14px rgba(245, 158, 11, 0.28);
     }
 
     .gauge-ring {
@@ -766,6 +771,7 @@
 
     .badge-buy { color: var(--green); font-weight: 800; }
     .badge-sell { color: var(--red); font-weight: 800; }
+    .badge-wait { color: var(--amber); font-weight: 800; }
   </style>
 </head>
 <body>
@@ -782,7 +788,7 @@
         <div class="brand-logo">SIGNAL <span>IA</span></div>
         <div class="hud-status">
           <span class="pulse-beacon"></span>
-          <span>MOTOR IA ACTIVO • V3.2</span>
+          <span>MOTOR IA ACTIVO • V3.3</span>
         </div>
       </div>
       <div class="top-actions">
@@ -819,7 +825,7 @@
       </div>
 
       <div class="quota-banner">
-        <span class="cyan">Cripto:</span> 8 pares reales 24/7 • <span class="cyan">OTC:</span> Pegado rápido 1 toque
+        <span class="cyan">Filtro estricto 3/4:</span> Sin confluencia marca ESPERA • <span class="cyan">OTC:</span> Pegado 1 toque
       </div>
 
       <button class="analyze-btn" id="analyze-btn">
@@ -945,6 +951,8 @@
       favorites: safeLoadJSON("sig_favs", ["BTCUSDT", "EURUSD_OTC"]),
       history: safeLoadJSON("sig_hist", [])
     };
+
+    let lastRecordedScan = { key: "", ts: 0 };
 
     function getBinanceInterval(tf) {
       if (tf === "15 s" || tf === "30 s" || tf === "1 min") return "1m";
@@ -1218,17 +1226,24 @@
       const emaFast = calcEMA(closes.slice(-20), 7);
       const emaSlow = calcEMA(closes.slice(-25), 21);
       const rsi = calcRSI(closes, 14);
-      const last = asset.candles[asset.candles.length - 1] || { open: asset.price, close: asset.price };
+      const last = asset.candles[asset.candles.length - 1] || { open: asset.price, close: asset.price, high: asset.price, low: asset.price };
       const prevClose = closes.length >= 5 ? closes[closes.length - 5] : closes[0];
       const momentum = asset.price - prevClose;
+
+      const candleRange = Math.max(1e-9, (last.high || last.close) - (last.low || last.open));
+      const bodySize = Math.abs(last.close - last.open);
+      const bodyRatio = bodySize / candleRange;
 
       const emaVote = emaFast > emaSlow ? 1 : (emaFast < emaSlow ? -1 : 0);
       const rsiVote = rsi < 33 ? 1 : (rsi > 67 ? -1 : (rsi < 47 ? 1 : (rsi > 53 ? -1 : 0)));
       const momVote = momentum > 0 ? 1 : (momentum < 0 ? -1 : 0);
-      const candleVote = last.close > last.open ? 1 : (last.close < last.open ? -1 : 0);
+      const candleVote = bodyRatio < 0.18
+        ? 0
+        : (last.close > last.open ? 1 : (last.close < last.open ? -1 : 0));
 
       const buyVotes = [emaVote, rsiVote, momVote, candleVote].filter(v => v > 0).length;
       const sellVotes = [emaVote, rsiVote, momVote, candleVote].filter(v => v < 0).length;
+      const neutralVotes = 4 - (buyVotes + sellVotes);
 
       const isBuy = buyVotes >= sellVotes;
       const alignedCount = isBuy ? buyVotes : sellVotes;
@@ -1242,15 +1257,25 @@
         ? `Pre-señal / Vigilancia (${nearEmaCross ? "EMA 7/21 cerca" : "RSI en zona"})`
         : "Lectura activa en vela";
 
+      const rsiStrength = Math.min(6, Math.round(Math.abs(rsi - 50) / 4));
+      const trendBonus = Math.min(5, Math.round(emaGapRatio * 4000));
+
       let securityPct;
       if (!hasStrongConfluence) {
-        const rawSplit = 56 + (alignedCount - opposingCount) * 4;
-        securityPct = Math.max(45, Math.min(62, rawSplit));
+        const score = 46 + alignedCount * 6 - opposingCount * 4 - neutralVotes * 2 + Math.floor(rsiStrength / 2);
+        securityPct = Math.max(42, Math.min(61, score));
       } else {
-        const bonus = alignedCount === 4 ? 10 : 4;
-        const spreadBonus = Math.min(4, Math.abs(emaVote + momVote + candleVote));
-        securityPct = Math.min(92, 72 + bonus + spreadBonus);
+        const base = alignedCount === 4 ? 79 : 71;
+        securityPct = Math.min(91, base + rsiStrength + trendBonus);
       }
+
+      const dirText = !hasStrongConfluence
+        ? "ESPERAR (NO OPERAR)"
+        : (isBuy ? "COMPRA (CALL)" : "VENTA (PUT)");
+
+      const dirClass = !hasStrongConfluence ? "wait" : (isBuy ? "buy" : "sell");
+      const historyDir = !hasStrongConfluence ? "ESPERA" : (isBuy ? "COMPRA" : "VENTA");
+      const historyBadgeClass = !hasStrongConfluence ? "badge-wait" : (isBuy ? "badge-buy" : "badge-sell");
 
       const feedLabel = asset.live
         ? (usedFallback ? `Binance (${getBinanceInterval(state.timeframe)}) • Caché` : `Binance (${getBinanceInterval(state.timeframe)})`)
@@ -1258,7 +1283,10 @@
 
       return {
         isBuy,
-        dirText: isBuy ? "COMPRA (CALL)" : "VENTA (PUT)",
+        dirText,
+        dirClass,
+        historyDir,
+        historyBadgeClass,
         securityPct,
         confluencia: `${alignedCount}/4`,
         alignedCount,
@@ -1289,7 +1317,7 @@
 
       const alertHTML = sig.hasStrongConfluence
         ? `<div class="confluence-ok"><strong>Confluencia sólida (${sig.confluencia}):</strong> al menos 3 de 4 indicadores respaldan la misma dirección.</div>`
-        : `<div class="confluence-alert"><strong>Aviso — Confluencia por debajo de 3/4 (${sig.confluencia}):</strong> hay señales divididas o neutras; la seguridad se reduce y conviene esperar mayor alineación.</div>`;
+        : `<div class="confluence-alert"><strong>Filtro 3/4 activo (${sig.confluencia}):</strong> señales divididas o vela indecisa. Conviene esperar mejor alineación antes de operar.</div>`;
 
       const syncHTML = !asset.live ? `
         <div class="ref-sync-box">
@@ -1310,27 +1338,27 @@
         <div style="font-size:0.75rem;color:var(--text-dim);">Lectura IA (${sig.feedLabel}) • ${nowTime}</div>
         <div class="signal-hero">
           <div class="signal-hero-left">
-            <div class="signal-dir ${sig.isBuy ? "buy" : "sell"}">${sig.dirText}</div>
+            <div class="signal-dir ${sig.dirClass}">${sig.dirText}</div>
             <div style="font-size:0.8rem;color:#cbd5e1;margin-top:3px;">Ref.: <strong>${formatPrice(asset.price, asset.decimals)}</strong></div>
             <div class="pre-signal-pill">${sig.preSignalStatus}</div>
           </div>
           <div class="gauge-ring" style="--pct:${sig.securityPct};--ring-color:${ringColor};">
             <div class="gauge-inner">
               <strong>${sig.securityPct}%</strong>
-              <span>Segur.</span>
+              <span>Alineac.</span>
             </div>
           </div>
         </div>
         ${alertHTML}
         <div class="signal-meta">
-          <div class="meta-item"><span>Seguridad</span><strong>${sig.securityPct}%</strong></div>
+          <div class="meta-item"><span>Alineación</span><strong>${sig.securityPct}%</strong></div>
           <div class="meta-item"><span>Expiración</span><strong>${state.timeframe}</strong></div>
           <div class="meta-item"><span>Confluencia</span><strong>${sig.confluencia}</strong></div>
         </div>
         <div class="ind-list">${indHTML}</div>
         ${syncHTML}
         <div class="signal-note">
-          El % de seguridad mide alineación técnica (RSI ${sig.rsi}) sobre la serie actual, no un resultado garantizado. Valida siempre tu gráfico vivo y gestión de riesgo.
+          El % indica alineación técnica actual (RSI ${sig.rsi}), no un winrate garantizado. Registra tus resultados reales en demo para medir tu efectividad efectiva.
         </div>
       `;
 
@@ -1455,16 +1483,23 @@
         }
         const { sig, nowTime } = renderAnalysisModal(asset, usedFallback);
 
-        state.history.unshift({
-          symbol: asset.symbol,
-          tf: state.timeframe,
-          dir: sig.isBuy ? "COMPRA" : "VENTA",
-          isBuy: sig.isBuy,
-          prob: `${sig.securityPct}%`,
-          time: nowTime
-        });
-        state.history = state.history.slice(0, 30);
-        localStorage.setItem("sig_hist", JSON.stringify(state.history));
+        const nowMs = Date.now();
+        const scanKey = `${asset.id}|${state.timeframe}|${sig.historyDir}|${sig.confluencia}|${sig.securityPct}`;
+        const isDuplicateBurst = lastRecordedScan.key === scanKey && (nowMs - lastRecordedScan.ts) < 4000;
+
+        if (!isDuplicateBurst) {
+          state.history.unshift({
+            symbol: asset.symbol,
+            tf: state.timeframe,
+            dir: sig.historyDir,
+            badgeClass: sig.historyBadgeClass,
+            prob: `${sig.securityPct}% (${sig.confluencia})`,
+            time: nowTime
+          });
+          state.history = state.history.slice(0, 30);
+          localStorage.setItem("sig_hist", JSON.stringify(state.history));
+          lastRecordedScan = { key: scanKey, ts: nowMs };
+        }
 
         openModal("result-modal");
       } finally {
@@ -1477,18 +1512,21 @@
       if (!state.history.length) {
         list.innerHTML = `<div style="text-align:center;color:var(--text-dim);padding:18px;font-size:0.84rem;">Aún no has generado señales.</div>`;
       } else {
-        list.innerHTML = state.history.map(item => `
-          <div class="history-item">
-            <div>
-              <strong>${item.symbol}</strong>
-              <div style="font-size:0.73rem;color:var(--text-dim);">${item.tf} • ${item.time}</div>
+        list.innerHTML = state.history.map(item => {
+          const cls = item.badgeClass || (item.isBuy ? "badge-buy" : "badge-sell");
+          return `
+            <div class="history-item">
+              <div>
+                <strong>${item.symbol}</strong>
+                <div style="font-size:0.73rem;color:var(--text-dim);">${item.tf} • ${item.time}</div>
+              </div>
+              <div style="text-align:right;">
+                <span class="${cls}">${item.dir}</span>
+                <div style="font-size:0.73rem;color:var(--text-dim);">${item.prob}</div>
+              </div>
             </div>
-            <div style="text-align:right;">
-              <span class="${item.isBuy ? "badge-buy" : "badge-sell"}">${item.dir}</span>
-              <div style="font-size:0.73rem;color:var(--text-dim);">${item.prob}</div>
-            </div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       }
       openModal("history-modal");
     });
@@ -1498,7 +1536,7 @@
         <div><strong>Trader:</strong> ${tgUser.first_name || "Trader"}</div>
         <div><strong>Usuario:</strong> @${tgUser.username || "sin_usuario"}</div>
         <div><strong>ID:</strong> ${tgUser.id || "N/A"}</div>
-        <div><strong>Terminal:</strong> Quantum HUD v3.2 • 8 Cripto Live + OTC</div>
+        <div><strong>Terminal:</strong> Quantum HUD v3.3 • Filtro Estricto 3/4</div>
       `;
       openModal("profile-modal");
     });
