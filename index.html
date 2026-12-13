@@ -397,6 +397,8 @@
       border: 1px solid var(--border-active);
       border-radius: 20px;
       padding: 20px;
+      max-height: 88vh;
+      overflow-y: auto;
       animation: popIn 0.25s ease;
     }
 
@@ -442,6 +444,74 @@
 
     .signal-dir.buy { color: var(--green); }
     .signal-dir.sell { color: var(--red); }
+
+    .ref-sync-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #18122b;
+      border: 1px solid var(--border-subtle);
+      text-align: left;
+    }
+
+    .ref-sync-box label {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .ref-sync-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ref-sync-row input {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-active);
+      background: #0d0919;
+      color: #fff;
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    .ref-sync-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent-gradient);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .confluence-alert {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      font-size: 0.75rem;
+      line-height: 1.35;
+      text-align: left;
+    }
+
+    .confluence-ok {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #a7f3d0;
+      font-size: 0.74rem;
+      line-height: 1.35;
+      text-align: left;
+    }
 
     .signal-meta {
       display: grid;
@@ -565,7 +635,7 @@
       </div>
 
       <div class="quota-banner" id="quota-banner">
-        <strong>Cripto:</strong> Feed vivo Binance • <strong>OTC/Índices:</strong> Referencia simulada
+        <strong>Cripto:</strong> Velas reales Binance • <strong>OTC/Ref.:</strong> Sincronizable
       </div>
 
       <button class="analyze-btn" id="analyze-btn">
@@ -631,7 +701,7 @@
     };
 
     const ASSETS = [
-      { id: "EURUSD_OTC", symbol: "EUR/USD OTC", cat: "OTC", price: 1.08452, decimals: 5, live: false },
+      { id: "EURUSD_OTC", symbol: "EUR/USD OTC", cat: "OTC", price: 1.09385, decimals: 5, live: false },
       { id: "GBPUSD_OTC", symbol: "GBP/USD OTC", cat: "OTC", price: 1.26730, decimals: 5, live: false },
       { id: "USDJPY_OTC", symbol: "USD/JPY OTC", cat: "OTC", price: 154.320, decimals: 3, live: false },
       { id: "DJI_OTC",    symbol: "^DJI OTC",    cat: "OTC", price: 50818.15, decimals: 2, live: false },
@@ -655,11 +725,11 @@
       asset.candles = [];
       let p = basePrice;
       for (let i = 0; i < 35; i++) {
-        const vol = p * 0.0008;
+        const vol = p * 0.0006;
         const open = p;
         const close = open + (Math.random() - 0.5) * vol;
-        const high = Math.max(open, close) + Math.random() * vol * 0.5;
-        const low = Math.min(open, close) - Math.random() * vol * 0.5;
+        const high = Math.max(open, close) + Math.random() * vol * 0.45;
+        const low = Math.min(open, close) - Math.random() * vol * 0.45;
         asset.candles.push({ open, high, low, close });
         p = close;
       }
@@ -686,6 +756,13 @@
       history: safeLoadJSON("sig_hist", [])
     };
 
+    function getBinanceInterval(tf) {
+      if (tf === "15 s" || tf === "30 s" || tf === "1 min") return "1m";
+      if (tf === "3 min") return "3m";
+      if (tf === "5 min") return "5m";
+      return "15m";
+    }
+
     function applyLivePrice(asset, newPrice) {
       if (!asset || Number.isNaN(newPrice) || newPrice <= 0) return;
       asset.price = newPrice;
@@ -698,20 +775,30 @@
       updateCardDOM(asset);
     }
 
-    async function fetchInitialCryptoPrices() {
+    async function fetchCryptoKlinesForAsset(asset, interval) {
+      if (!asset || !asset.binance) return;
+      try {
+        const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=${asset.id}&interval=${interval}&limit=40`);
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (!Array.isArray(rows) || !rows.length) return;
+        asset.candles = rows.map(r => ({
+          open: parseFloat(r[1]),
+          high: parseFloat(r[2]),
+          low: parseFloat(r[3]),
+          close: parseFloat(r[4])
+        })).filter(c => !Number.isNaN(c.close) && c.close > 0);
+        if (asset.candles.length) {
+          asset.price = asset.candles[asset.candles.length - 1].close;
+          updateCardDOM(asset);
+        }
+      } catch (e) {}
+    }
+
+    async function syncAllCryptoKlines() {
+      const interval = getBinanceInterval(state.timeframe);
       const cryptoAssets = ASSETS.filter(a => a.binance);
-      await Promise.all(cryptoAssets.map(async (asset) => {
-        try {
-          const res = await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${asset.id}`);
-          if (!res.ok) return;
-          const data = await res.json();
-          const p = parseFloat(data.price);
-          if (!Number.isNaN(p) && p > 0) {
-            seedCandles(asset, p);
-            updateCardDOM(asset);
-          }
-        } catch (e) {}
-      }));
+      await Promise.all(cryptoAssets.map(a => fetchCryptoKlinesForAsset(a, interval)));
     }
 
     function connectCryptoStream() {
@@ -733,7 +820,7 @@
     setInterval(() => {
       ASSETS.forEach(asset => {
         if (!asset.live) {
-          const delta = (Math.random() - 0.495) * (asset.price * 0.00035);
+          const delta = (Math.random() - 0.495) * (asset.price * 0.00025);
           asset.price += delta;
           const last = asset.candles[asset.candles.length - 1];
           last.close = asset.price;
@@ -746,11 +833,19 @@
 
     setInterval(() => {
       ASSETS.forEach(asset => {
-        const prev = asset.candles[asset.candles.length - 1].close;
-        asset.candles.push({ open: prev, high: prev, low: prev, close: prev });
-        if (asset.candles.length > 45) asset.candles.shift();
+        if (!asset.live) {
+          const prev = asset.candles[asset.candles.length - 1].close;
+          asset.candles.push({ open: prev, high: prev, low: prev, close: prev });
+          if (asset.candles.length > 45) asset.candles.shift();
+        }
       });
     }, 8000);
+
+    setInterval(() => {
+      if (state.category === "Cripto") {
+        syncAllCryptoKlines();
+      }
+    }, 30000);
 
     function formatPrice(val, dec) {
       return val.toLocaleString("es-ES", {
@@ -853,7 +948,7 @@
         const isSel = a.id === state.selectedId;
         const isFav = state.favorites.includes(a.id);
         const dotClass = a.live ? "live-dot" : "sim-dot";
-        const dotTitle = a.live ? "Feed en vivo" : "Referencia simulada";
+        const dotTitle = a.live ? "Velas reales Binance" : "Referencia sincronizable";
         return `
           <div class="asset-card ${isSel ? "selected" : ""}" data-id="${a.id}" onclick="selectAsset('${a.id}')">
             <div class="card-top">
@@ -927,17 +1022,33 @@
       const momVote = momentum > 0 ? 1 : (momentum < 0 ? -1 : 0);
       const candleVote = last.close > last.open ? 1 : (last.close < last.open ? -1 : 0);
 
-      const totalScore = emaVote * 2 + rsiVote + momVote + candleVote;
-      const isBuy = totalScore >= 0;
-      const alignedCount = [emaVote, rsiVote, momVote, candleVote].filter(v => isBuy ? v > 0 : v < 0).length;
-      const securityPct = Math.min(92, 68 + alignedCount * 5 + Math.min(4, Math.abs(totalScore)));
-      const feedLabel = asset.live ? "Feed real" : "Simulado / Ref.";
+      const buyVotes = [emaVote, rsiVote, momVote, candleVote].filter(v => v > 0).length;
+      const sellVotes = [emaVote, rsiVote, momVote, candleVote].filter(v => v < 0).length;
+
+      const isBuy = buyVotes >= sellVotes;
+      const alignedCount = isBuy ? buyVotes : sellVotes;
+      const opposingCount = isBuy ? sellVotes : buyVotes;
+      const hasStrongConfluence = alignedCount >= 3;
+
+      let securityPct;
+      if (!hasStrongConfluence) {
+        const rawSplit = 56 + (alignedCount - opposingCount) * 4;
+        securityPct = Math.max(45, Math.min(62, rawSplit));
+      } else {
+        const bonus = alignedCount === 4 ? 10 : 4;
+        const spreadBonus = Math.min(4, Math.abs(emaVote + momVote + candleVote));
+        securityPct = Math.min(92, 72 + bonus + spreadBonus);
+      }
+
+      const feedLabel = asset.live ? `Binance (${getBinanceInterval(state.timeframe)})` : "Ref. manual / Sim.";
 
       return {
         isBuy,
         dirText: isBuy ? "COMPRA (CALL)" : "VENTA (PUT)",
         securityPct,
         confluencia: `${alignedCount}/4`,
+        alignedCount,
+        hasStrongConfluence,
         rsi,
         feedLabel,
         indicators: [
@@ -949,6 +1060,65 @@
       };
     }
 
+    function renderAnalysisModal(asset) {
+      const sig = computeTechnicalSignal(asset);
+      const nowTime = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+      const indHTML = sig.indicators.map(ind => `
+        <div class="ind-chip">
+          <span>${ind.name}</span>
+          <strong class="${tagClass(ind.vote)}">${voteLabel(ind.vote)}</strong>
+        </div>
+      `).join("");
+
+      const alertHTML = sig.hasStrongConfluence
+        ? `<div class="confluence-ok"><strong>Confluencia sólida (${sig.confluencia}):</strong> al menos 3 de 4 indicadores respaldan la misma dirección.</div>`
+        : `<div class="confluence-alert"><strong>Aviso — Confluencia por debajo de 3/4 (${sig.confluencia}):</strong> hay señales divididas o neutras; la seguridad se reduce y conviene esperar mayor alineación.</div>`;
+
+      const syncHTML = !asset.live ? `
+        <div class="ref-sync-box">
+          <label for="ref-price-input">Ajustar precio ref. al gráfico del bróker (${asset.symbol}):</label>
+          <div class="ref-sync-row">
+            <input id="ref-price-input" type="text" inputmode="decimal" value="${asset.price.toFixed(asset.decimals)}" />
+            <button type="button" class="ref-sync-btn" onclick="applyManualReference('${asset.id}')">Sincronizar</button>
+          </div>
+        </div>
+      ` : "";
+
+      document.getElementById("res-asset-title").textContent = `${asset.symbol} • ${state.timeframe}`;
+      document.getElementById("res-content").innerHTML = `
+        <div style="font-size:0.78rem;color:var(--text-muted);">Lectura Técnica (${sig.feedLabel}) • ${nowTime}</div>
+        <div class="signal-dir ${sig.isBuy ? "buy" : "sell"}">${sig.dirText}</div>
+        <div style="font-size:0.82rem;color:#cbd5e1;">Precio ref.: <strong>${formatPrice(asset.price, asset.decimals)}</strong></div>
+        ${alertHTML}
+        <div class="signal-meta">
+          <div class="meta-item"><span>Seguridad</span><strong>${sig.securityPct}%</strong></div>
+          <div class="meta-item"><span>Expiración</span><strong>${state.timeframe}</strong></div>
+          <div class="meta-item"><span>Confluencia</span><strong>${sig.confluencia}</strong></div>
+        </div>
+        <div class="ind-list">${indHTML}</div>
+        ${syncHTML}
+        <div class="signal-note">
+          El % de seguridad refleja alineación de indicadores (RSI ${sig.rsi}) sobre la serie actual, no una tasa garantizada. Valida siempre el gráfico vivo en Exnova o Pocket Option y tu gestión de riesgo.
+        </div>
+      `;
+
+      return { sig, nowTime };
+    }
+
+    function applyManualReference(id) {
+      const asset = ASSETS.find(a => a.id === id);
+      const input = document.getElementById("ref-price-input");
+      if (!asset || !input) return;
+      const normalized = input.value.trim().replace(",", ".");
+      const parsed = parseFloat(normalized);
+      if (Number.isNaN(parsed) || parsed <= 0) return;
+
+      seedCandles(asset, parsed);
+      updateCardDOM(asset);
+      renderAnalysisModal(asset);
+    }
+
     document.getElementById("category-bar").addEventListener("click", (e) => {
       const pill = e.target.closest(".cat-pill");
       if (!pill) return;
@@ -956,6 +1126,9 @@
       pill.classList.add("active");
       state.category = pill.dataset.cat;
       renderGrid();
+      if (state.category === "Cripto") {
+        syncAllCryptoKlines();
+      }
     });
 
     document.getElementById("btn-toggle-search").addEventListener("click", () => {
@@ -977,6 +1150,7 @@
       document.querySelectorAll(".tf-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       state.timeframe = btn.dataset.tf;
+      syncAllCryptoKlines();
     });
 
     function openModal(id) {
@@ -989,33 +1163,12 @@
       if (modal) modal.classList.remove("open");
     }
 
-    document.getElementById("analyze-btn").addEventListener("click", () => {
+    document.getElementById("analyze-btn").addEventListener("click", async () => {
       const asset = ASSETS.find(a => a.id === state.selectedId) || ASSETS[0];
-      const sig = computeTechnicalSignal(asset);
-      const nowTime = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-
-      const indHTML = sig.indicators.map(ind => `
-        <div class="ind-chip">
-          <span>${ind.name}</span>
-          <strong class="${tagClass(ind.vote)}">${voteLabel(ind.vote)}</strong>
-        </div>
-      `).join("");
-
-      document.getElementById("res-asset-title").textContent = `${asset.symbol} • ${state.timeframe}`;
-      document.getElementById("res-content").innerHTML = `
-        <div style="font-size:0.78rem;color:var(--text-muted);">Lectura Técnica (${sig.feedLabel}) • ${nowTime}</div>
-        <div class="signal-dir ${sig.isBuy ? "buy" : "sell"}">${sig.dirText}</div>
-        <div style="font-size:0.82rem;color:#cbd5e1;">Precio ref.: <strong>${formatPrice(asset.price, asset.decimals)}</strong></div>
-        <div class="signal-meta">
-          <div class="meta-item"><span>Seguridad</span><strong>${sig.securityPct}%</strong></div>
-          <div class="meta-item"><span>Expiración</span><strong>${state.timeframe}</strong></div>
-          <div class="meta-item"><span>Confluencia</span><strong>${sig.confluencia}</strong></div>
-        </div>
-        <div class="ind-list">${indHTML}</div>
-        <div class="signal-note">
-          El % de seguridad refleja alineación de indicadores (RSI ${sig.rsi}) sobre la serie actual, no una tasa garantizada. Valida siempre el gráfico vivo en Exnova o Pocket Option y tu gestión de riesgo.
-        </div>
-      `;
+      if (asset.live) {
+        await fetchCryptoKlinesForAsset(asset, getBinanceInterval(state.timeframe));
+      }
+      const { sig, nowTime } = renderAnalysisModal(asset);
 
       state.history.unshift({
         symbol: asset.symbol,
@@ -1057,14 +1210,14 @@
         <div><strong>Nombre:</strong> ${tgUser.first_name || "Trader"}</div>
         <div><strong>Usuario:</strong> @${tgUser.username || "sin_usuario"}</div>
         <div><strong>ID:</strong> ${tgUser.id || "N/A"}</div>
-        <div><strong>Modo:</strong> Multi-indicador + Cripto en vivo</div>
+        <div><strong>Modo:</strong> Klines Cripto + Ref. Sincronizable + 3/4</div>
       `;
       openModal("profile-modal");
     });
 
     updateAnalyzeLabel();
     renderGrid();
-    fetchInitialCryptoPrices();
+    syncAllCryptoKlines();
     connectCryptoStream();
     setTimeout(hideSplash, 450);
   </script>
