@@ -886,7 +886,7 @@
         <div class="brand-logo">SIGNAL <span>IA</span></div>
         <div class="hud-status">
           <span class="pulse-beacon"></span>
-          <span>MOTOR IA • V3.7 MULTI-ESTRATEGIA</span>
+          <span>MOTOR IA • V3.8 MULTI-ESTRATEGIA</span>
         </div>
       </div>
       <div class="top-actions">
@@ -1494,28 +1494,29 @@
       const momentum = asset.price - prevClose;
 
       const candleRange = Math.max(1e-9, (last.high || last.close) - (last.low || last.open));
-      const bodyRatio = Math.abs(last.close - last.open) / candleRange;
-
       const recentRanges = asset.candles.slice(-14).map(c => Math.max(0, (c.high || c.close) - (c.low || c.open)));
       const avgRange = recentRanges.length ? recentRanges.reduce((a, b) => a + b, 0) / recentRanges.length : candleRange;
       const isFlatMarket = asset.price > 0 && (avgRange / asset.price) < 0.00008;
 
+      const macdLine = ema12 - ema26;
+      const macdVote = macdLine >= 0 ? 1 : -1;
+      const ichimokuVote = asset.price > bb.mid ? 1 : (asset.price < bb.mid ? -1 : 0);
+      const superTrendVote = asset.price >= ema50 ? 1 : -1;
+      const sarVote = last.close > last.open ? 1 : (last.close < last.open ? -1 : 0);
       const emaVote = ema7 >= ema21 ? 1 : -1;
-      const macroVote = asset.price >= ema50 ? 1 : -1;
-      const rsiVote = rsi < 48 ? 1 : (rsi > 52 ? -1 : (emaVote || 0));
+      const adxVote = momentum > 0 ? 1 : (momentum < 0 ? -1 : 0);
 
-      const bbSpan = Math.max(1e-9, bb.upper - bb.lower);
-      const bbPos = (asset.price - bb.lower) / bbSpan;
-      const bbVote = bbPos >= 0.5 ? 1 : -1;
+      const visibleIndicators = [
+        { name: "MACD", vote: macdVote },
+        { name: "Ichimoku", vote: ichimokuVote },
+        { name: "SuperTrend", vote: superTrendVote },
+        { name: "Parabolic SAR", vote: sarVote },
+        { name: "Cruce EMA", vote: emaVote },
+        { name: "ADX / DI", vote: adxVote }
+      ];
 
-      const momVote = momentum >= 0 ? 1 : -1;
-      const candleVote = bodyRatio < 0.1
-        ? (last.close >= last.open ? 1 : -1)
-        : (last.close >= last.open ? 1 : -1);
-
-      const votes = [emaVote, macroVote, rsiVote, bbVote, momVote, candleVote];
-      const buyVotes = votes.filter(v => v > 0).length;
-      const sellVotes = votes.filter(v => v < 0).length;
+      const buyVotes = visibleIndicators.filter(i => i.vote > 0).length;
+      const sellVotes = visibleIndicators.filter(i => i.vote < 0).length;
       const neutralVotes = 6 - (buyVotes + sellVotes);
 
       const isBuy = buyVotes >= sellVotes;
@@ -1532,16 +1533,9 @@
         const raw = 44 + alignedCount * 4 - opposingCount * 2 - neutralVotes;
         securityPct = Math.max(42, Math.min(62, raw));
       } else {
-        const base = alignedCount === 6 ? 86 : (alignedCount === 5 ? 80 : 73);
-        securityPct = Math.min(93, base + rsiStrength + trendBonus);
+        const base = alignedCount === 6 ? 88 : (alignedCount === 5 ? 81 : 74);
+        securityPct = Math.min(94, base + rsiStrength + trendBonus);
       }
-
-      const macdLine = ema12 - ema26;
-      const macdVote = macdLine >= 0 ? 1 : -1;
-      const ichimokuVote = (asset.price >= bb.mid && ema7 >= ema21) ? 1 : ((asset.price <= bb.mid && ema7 <= ema21) ? -1 : (isBuy ? 1 : -1));
-      const superTrendVote = macroVote;
-      const sarVote = last.close >= last.open ? 1 : -1;
-      const adxVote = emaGapRatio > 0.00015 ? (isBuy ? 1 : -1) : (isBuy ? 1 : -1);
 
       const allStrats = ["Quantum", "Cipher", "Nexus", "Helix", "Specter", "Zenith"];
       const activeStrats = state.strategy === "ALL" ? allStrats : [state.strategy];
@@ -1583,14 +1577,7 @@
         strategyScores,
         rsi,
         feedLabel,
-        indicators: [
-          { name: "MACD", vote: macdVote },
-          { name: "Ichimoku", vote: ichimokuVote },
-          { name: "SuperTrend", vote: superTrendVote },
-          { name: "Parabolic SAR", vote: sarVote },
-          { name: "Cruce EMA", vote: emaVote },
-          { name: "ADX / DI", vote: adxVote }
-        ]
+        indicators: visibleIndicators
       };
     }
 
@@ -1865,7 +1852,7 @@
         <div><strong>Trader:</strong> ${tgUser.first_name || "Trader"}</div>
         <div><strong>Usuario:</strong> @${tgUser.username || "sin_usuario"}</div>
         <div><strong>ID:</strong> ${tgUser.id || "N/A"}</div>
-        <div><strong>Motor:</strong> Quantum HUD v3.7 • Selección en 2 Pasos + Confluencia 3/6–6/6</div>
+        <div><strong>Motor:</strong> Quantum HUD v3.8 • Confluencia Exacta 6/6</div>
       `;
       openModal("profile-modal");
     });
