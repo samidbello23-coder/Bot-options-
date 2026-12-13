@@ -886,7 +886,7 @@
         <div class="brand-logo">SIGNAL <span>IA</span></div>
         <div class="hud-status">
           <span class="pulse-beacon"></span>
-          <span>MOTOR IA • V3.8 MULTI-ESTRATEGIA</span>
+          <span>MOTOR IA • V3.10 BINANCE LIVE</span>
         </div>
       </div>
       <div class="top-actions">
@@ -905,7 +905,7 @@
     </div>
 
     <div class="search-box" id="search-box">
-      <input type="text" id="search-input" placeholder="Buscar activo (AUD/CHF OTC, BTCUSD, EUR/USD OTC)..." />
+      <input type="text" id="search-input" placeholder="Buscar activo (AUD/CHF OTC, GBP/USD OTC, EUR/USD OTC)..." />
     </div>
 
     <div class="assets-grid" id="assets-grid"></div>
@@ -1042,27 +1042,27 @@
     };
 
     const ASSETS = [
-      { id: "EURUSD_OTC", symbol: "EUR/USD OTC", cat: "OTC", price: 1.09628, decimals: 5, step: 0.00010, live: false },
-      { id: "GBPUSD_OTC", symbol: "GBP/USD OTC", cat: "OTC", price: 1.26730, decimals: 5, step: 0.00010, live: false },
-      { id: "USDJPY_OTC", symbol: "USD/JPY OTC", cat: "OTC", price: 154.320, decimals: 3, step: 0.010,   live: false },
+      { id: "EURUSD_OTC", symbol: "EUR/USD OTC", cat: "OTC", price: 1.09628, decimals: 5, step: 0.00010, binanceSymbol: "EURUSDT", binanceStream: "eurusdt", live: true },
+      { id: "GBPUSD_OTC", symbol: "GBP/USD OTC", cat: "OTC", price: 1.26730, decimals: 5, step: 0.00010, binanceSymbol: "GBPUSDT", binanceStream: "gbpusdt", live: true },
+      { id: "USDJPY_OTC", symbol: "USD/JPY OTC", cat: "OTC", price: 154.320, decimals: 3, step: 0.010,   binanceSymbol: "USDCUSDT", binanceStream: "usdcusdt", priceScale: 154.32, live: true },
       { id: "CADJPY_OTC", symbol: "CAD/JPY OTC", cat: "OTC", price: 109.750, decimals: 3, step: 0.010,   live: false },
       { id: "AUDCHF_OTC", symbol: "AUD/CHF OTC", cat: "OTC", price: 0.58420, decimals: 5, step: 0.00010, live: false },
       { id: "AUDUSD_OTC", symbol: "AUD/USD OTC", cat: "OTC", price: 0.65840, decimals: 5, step: 0.00010, live: false },
       { id: "EURGBP_OTC", symbol: "EUR/GBP OTC", cat: "OTC", price: 0.86320, decimals: 5, step: 0.00010, live: false },
       { id: "NZDUSD_OTC", symbol: "NZD/USD OTC", cat: "OTC", price: 0.59410, decimals: 5, step: 0.00010, live: false },
-      { id: "BTCUSDT",  symbol: "BTCUSD",  cat: "Cripto", price: 96420.50, decimals: 2, binance: "btcusdt",  live: true },
-      { id: "ETHUSDT",  symbol: "ETHUSD",  cat: "Cripto", price: 3412.80,  decimals: 2, binance: "ethusdt",  live: true },
-      { id: "SOLUSDT",  symbol: "SOLUSD",  cat: "Cripto", price: 215.40,   decimals: 2, binance: "solusdt",  live: true },
-      { id: "XRPUSDT",  symbol: "XRPUSD",  cat: "Cripto", price: 2.4180,   decimals: 4, binance: "xrpusdt",  live: true },
-      { id: "BNBUSDT",  symbol: "BNBUSD",  cat: "Cripto", price: 685.20,   decimals: 2, binance: "bnbusdt",  live: true },
-      { id: "ADAUSDT",  symbol: "ADAUSD",  cat: "Cripto", price: 0.8920,   decimals: 4, binance: "adausdt",  live: true },
-      { id: "DOGEUSDT", symbol: "DOGEUSD", cat: "Cripto", price: 0.3420,   decimals: 4, binance: "dogeusdt", live: true },
-      { id: "AVAXUSDT", symbol: "AVAXUSD", cat: "Cripto", price: 41.85,    decimals: 2, binance: "avaxusdt", live: true },
+      { id: "BTCUSDT",  symbol: "BTCUSD",  cat: "Cripto", price: 96420.50, decimals: 2, binanceSymbol: "BTCUSDT",  binanceStream: "btcusdt",  live: true },
+      { id: "ETHUSDT",  symbol: "ETHUSD",  cat: "Cripto", price: 3412.80,  decimals: 2, binanceSymbol: "ETHUSDT",  binanceStream: "ethusdt",  live: true },
+      { id: "SOLUSDT",  symbol: "SOLUSD",  cat: "Cripto", price: 215.40,   decimals: 2, binanceSymbol: "SOLUSDT",  binanceStream: "solusdt",  live: true },
+      { id: "XRPUSDT",  symbol: "XRPUSD",  cat: "Cripto", price: 2.4180,   decimals: 4, binanceSymbol: "XRPUSDT",  binanceStream: "xrpusdt",  live: true },
+      { id: "BNBUSDT",  symbol: "BNBUSD",  cat: "Cripto", price: 685.20,   decimals: 2, binanceSymbol: "BNBUSDT",  binanceStream: "bnbusdt",  live: true },
+      { id: "ADAUSDT",  symbol: "ADAUSD",  cat: "Cripto", price: 0.8920,   decimals: 4, binanceSymbol: "ADAUSDT",  binanceStream: "adausdt",  live: true },
+      { id: "DOGEUSDT", symbol: "DOGEUSD", cat: "Cripto", price: 0.3420,   decimals: 4, binanceSymbol: "DOGEUSDT", binanceStream: "dogeusdt", live: true },
+      { id: "AVAXUSDT", symbol: "AVAXUSD", cat: "Cripto", price: 41.85,    decimals: 2, binanceSymbol: "AVAXUSDT", binanceStream: "avaxusdt", live: true },
       { id: "DJI",   symbol: "^DJI",   cat: "Índices", price: 50370.50, decimals: 2, step: 5.00, live: false },
       { id: "GSPC",  symbol: "^GSPC",  cat: "Índices", price: 7212.20,  decimals: 2, step: 1.00, live: false },
       { id: "NDX",   symbol: "^NDX",   cat: "Índices", price: 22410.80, decimals: 2, step: 2.00, live: false },
       { id: "GDAXI", symbol: "^GDAXI", cat: "Índices", price: 25502.06, decimals: 2, step: 2.00, live: false },
-      { id: "XAUUSD", symbol: "XAU/USD (Oro)",   cat: "Materias", price: 2745.60, decimals: 2, step: 0.50,  live: false },
+      { id: "XAUUSD", symbol: "XAU/USD (Oro)",   cat: "Materias", price: 2745.60, decimals: 2, step: 0.50,  binanceSymbol: "PAXGUSDT", binanceStream: "paxgusdt", live: true },
       { id: "XAGUSD", symbol: "XAG/USD (Plata)", cat: "Materias", price: 31.85,   decimals: 3, step: 0.020, live: false },
       { id: "USOIL",  symbol: "WTI Crudo",       cat: "Materias", price: 71.42,   decimals: 2, step: 0.05,  live: false },
       { id: "NATGAS", symbol: "Gas Natural",     cat: "Materias", price: 3.124,   decimals: 3, step: 0.005, live: false }
@@ -1100,7 +1100,7 @@
       timeframe: "1 min",
       strategy: "ALL",
       search: "",
-      favorites: safeLoadJSON("sig_favs", ["BTCUSDT", "EURUSD_OTC"]),
+      favorites: safeLoadJSON("sig_favs", ["EURUSD_OTC", "GBPUSD_OTC", "XAUUSD"]),
       history: safeLoadJSON("sig_hist", [])
     };
 
@@ -1177,8 +1177,8 @@
 
         let usedFallback = false;
         const asset = ASSETS.find(a => a.id === state.selectedId) || ASSETS[0];
-        if (asset.live) {
-          const ok = await fetchCryptoKlinesForAsset(asset, getBinanceInterval(state.timeframe));
+        if (asset.live && asset.binanceSymbol) {
+          const ok = await fetchBinanceKlinesForAsset(asset, getBinanceInterval(state.timeframe));
           if (!ok) usedFallback = true;
         }
         if (scanCancelled) return;
@@ -1216,8 +1216,16 @@
       return "15m";
     }
 
-    function applyLivePrice(asset, newPrice) {
-      if (!asset || Number.isNaN(newPrice) || newPrice <= 0) return;
+    function scaleBinancePrice(asset, rawPrice) {
+      if (Number.isNaN(rawPrice) || rawPrice <= 0) return NaN;
+      if (asset.priceScale) return rawPrice * asset.priceScale;
+      return rawPrice;
+    }
+
+    function applyLivePrice(asset, rawPrice) {
+      if (!asset || !asset.live) return;
+      const newPrice = scaleBinancePrice(asset, rawPrice);
+      if (Number.isNaN(newPrice) || newPrice <= 0) return;
       asset.price = newPrice;
       const last = asset.candles[asset.candles.length - 1];
       if (last) {
@@ -1238,18 +1246,18 @@
       }
     }
 
-    async function fetchCryptoKlinesForAsset(asset, interval) {
-      if (!asset || !asset.binance) return false;
+    async function fetchBinanceKlinesForAsset(asset, interval) {
+      if (!asset || !asset.binanceSymbol) return false;
       try {
-        const res = await fetchWithTimeout(`https://api.binance.com/api/v3/klines?symbol=${asset.id}&interval=${interval}&limit=65`);
+        const res = await fetchWithTimeout(`https://api.binance.com/api/v3/klines?symbol=${asset.binanceSymbol}&interval=${interval}&limit=65`);
         if (!res.ok) return false;
         const rows = await res.json();
         if (!Array.isArray(rows) || !rows.length) return false;
         const parsed = rows.map(r => ({
-          open: parseFloat(r[1]),
-          high: parseFloat(r[2]),
-          low: parseFloat(r[3]),
-          close: parseFloat(r[4])
+          open: scaleBinancePrice(asset, parseFloat(r[1])),
+          high: scaleBinancePrice(asset, parseFloat(r[2])),
+          low: scaleBinancePrice(asset, parseFloat(r[3])),
+          close: scaleBinancePrice(asset, parseFloat(r[4]))
         })).filter(c => !Number.isNaN(c.close) && c.close > 0);
         if (!parsed.length) return false;
         asset.candles = parsed;
@@ -1261,25 +1269,25 @@
       }
     }
 
-    async function syncAllCryptoKlines() {
+    async function syncLiveBinanceKlines() {
       const interval = getBinanceInterval(state.timeframe);
-      const cryptoAssets = ASSETS.filter(a => a.binance);
-      await Promise.allSettled(cryptoAssets.map(a => fetchCryptoKlinesForAsset(a, interval)));
+      const liveAssets = ASSETS.filter(a => a.live && a.binanceSymbol);
+      await Promise.allSettled(liveAssets.map(a => fetchBinanceKlinesForAsset(a, interval)));
     }
 
-    function connectCryptoStream() {
-      const streams = ASSETS.filter(a => a.binance).map(a => `${a.binance}@trade`).join("/");
-      if (!streams) return;
+    function connectBinanceStream() {
+      const uniqueStreams = [...new Set(ASSETS.filter(a => a.live && a.binanceStream).map(a => `${a.binanceStream}@trade`))];
+      if (!uniqueStreams.length) return;
       try {
-        const ws = new WebSocket(`wss://stream.binance.com:9443/stream?streams=${streams}`);
+        const ws = new WebSocket(`wss://stream.binance.com:9443/stream?streams=${uniqueStreams.join("/")}`);
         ws.onmessage = (event) => {
           try {
             const msg = JSON.parse(event.data);
-            if (!msg.data) return;
-            const sym = msg.data.s;
-            const newPrice = parseFloat(msg.data.p);
-            const asset = ASSETS.find(a => a.id === sym);
-            if (asset) applyLivePrice(asset, newPrice);
+            if (!msg.data || !msg.data.s) return;
+            const sym = msg.data.s.toUpperCase();
+            const rawPrice = parseFloat(msg.data.p);
+            const matchingAssets = ASSETS.filter(a => a.live && a.binanceSymbol === sym);
+            matchingAssets.forEach(asset => applyLivePrice(asset, rawPrice));
           } catch (e) {}
         };
       } catch (e) {}
@@ -1310,9 +1318,7 @@
     }, 8000);
 
     setInterval(() => {
-      if (state.category === "Cripto") {
-        syncAllCryptoKlines();
-      }
+      syncLiveBinanceKlines();
     }, 30000);
 
     function formatPrice(val, dec) {
@@ -1413,7 +1419,7 @@
         const isSel = a.id === state.selectedId;
         const isFav = state.favorites.includes(a.id);
         const badgeTag = a.live ? `<span class="live-pill">LIVE</span>` : `<span class="sim-pill">REF</span>`;
-        const iconTxt = a.live ? "₿" : "◈";
+        const iconTxt = a.live ? "⚡" : "◈";
         return `
           <div class="asset-card ${isSel ? "selected" : ""}" data-id="${a.id}" onclick="selectAsset('${a.id}')">
             <div class="card-top">
@@ -1558,8 +1564,9 @@
       const historyDir = !hasStrongConfluence ? "ESPERA" : (isBuy ? "ALZA" : "BAJA");
       const historyBadgeClass = !hasStrongConfluence ? "badge-wait" : (isBuy ? "badge-buy" : "badge-sell");
 
+      const srcTag = asset.binanceSymbol || "Binance";
       const feedLabel = asset.live
-        ? (usedFallback ? `Binance (${getBinanceInterval(state.timeframe)}) • Caché` : `Binance (${getBinanceInterval(state.timeframe)})`)
+        ? (usedFallback ? `${srcTag} (${getBinanceInterval(state.timeframe)}) • Caché` : `${srcTag} (${getBinanceInterval(state.timeframe)})`)
         : "Ref. sincronizable";
 
       return {
@@ -1781,7 +1788,7 @@
       pill.classList.add("active");
       state.category = pill.dataset.cat;
       renderGrid();
-      if (state.category === "Cripto") syncAllCryptoKlines();
+      syncLiveBinanceKlines();
     });
 
     document.getElementById("btn-toggle-search").addEventListener("click", () => {
@@ -1801,7 +1808,7 @@
       document.querySelectorAll(".tf-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       state.timeframe = btn.dataset.tf;
-      syncAllCryptoKlines();
+      syncLiveBinanceKlines();
     });
 
     document.getElementById("strat-grid").addEventListener("click", (e) => {
@@ -1852,7 +1859,7 @@
         <div><strong>Trader:</strong> ${tgUser.first_name || "Trader"}</div>
         <div><strong>Usuario:</strong> @${tgUser.username || "sin_usuario"}</div>
         <div><strong>ID:</strong> ${tgUser.id || "N/A"}</div>
-        <div><strong>Motor:</strong> Quantum HUD v3.8 • Confluencia Exacta 6/6</div>
+        <div><strong>Motor:</strong> Quantum HUD v3.10 • Divisas y Oro LIVE</div>
       `;
       openModal("profile-modal");
     });
@@ -1860,8 +1867,8 @@
     updateAnalyzeLabel();
     updateStrategyLabel();
     renderGrid();
-    syncAllCryptoKlines();
-    connectCryptoStream();
+    syncLiveBinanceKlines();
+    connectBinanceStream();
     setTimeout(hideSplash, 450);
   </script>
 </body>
