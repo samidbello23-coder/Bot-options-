@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SIGNAL IA • Quantum Terminal</title>
+  <title>SIGNAL IA • Quantum Dual Terminal</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -43,7 +43,7 @@
       color: var(--text-main);
       min-height: 100vh;
       overflow-x: hidden;
-      padding-bottom: 162px;
+      padding-bottom: 164px;
     }
 
     #splash-screen {
@@ -119,7 +119,7 @@
       border: 1px solid var(--border-glass);
       border-radius: 18px;
       padding: 11px 14px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
     }
 
@@ -172,6 +172,35 @@
       transform: scale(0.93);
       border-color: var(--neon-cyan);
       color: #fff;
+    }
+
+    .mode-switch-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-surface-strong);
+      border: 1px solid var(--border-glass);
+      border-radius: 15px;
+      padding: 4px;
+      margin-bottom: 10px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 0.77rem;
+      font-weight: 800;
+      padding: 8px 6px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .mode-btn.active {
+      background: var(--btn-gradient);
+      color: #fff;
+      box-shadow: 0 2px 12px rgba(34, 211, 238, 0.3);
     }
 
     .category-bar {
@@ -301,6 +330,12 @@
       color: #6ee7b7;
       border: 1px solid rgba(16, 185, 129, 0.35);
       letter-spacing: 0.4px;
+    }
+
+    .live-pill.manual {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.4);
     }
 
     .fav-btn {
@@ -448,11 +483,6 @@
       transition: 0.18s;
     }
 
-    .danger-btn:active {
-      transform: scale(0.98);
-      background: rgba(239, 68, 68, 0.28);
-    }
-
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -564,7 +594,7 @@
 
     .plan-row:last-child { margin-bottom: 0; }
 
-    .plan-row select {
+    .plan-row select, .plan-row input {
       background: #090714;
       color: #fff;
       border: 1px solid var(--border-glass);
@@ -572,6 +602,11 @@
       padding: 4px 7px;
       font-size: 0.73rem;
       outline: none;
+    }
+
+    .plan-row input {
+      width: 78px;
+      text-align: right;
     }
 
     .scan-box {
@@ -651,7 +686,7 @@
     .signal-hero-left { text-align: left; }
 
     .signal-dir {
-      font-size: 1.18rem;
+      font-size: 1.15rem;
       font-weight: 900;
       letter-spacing: 0.5px;
       line-height: 1.15;
@@ -706,6 +741,51 @@
 
     .entry-strip strong { color: var(--neon-cyan); font-variant-numeric: tabular-nums; }
     .entry-strip strong.expired { color: var(--amber); }
+
+    .futures-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+      text-align: left;
+    }
+
+    .fut-card {
+      background: rgba(18, 14, 36, 0.95);
+      border: 1px solid rgba(139, 92, 246, 0.24);
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-size: 0.72rem;
+    }
+
+    .fut-card span {
+      display: block;
+      color: var(--text-dim);
+      font-size: 0.65rem;
+      margin-bottom: 2px;
+    }
+
+    .fut-card strong {
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+      color: #f8fafc;
+    }
+
+    .fut-card.sl strong { color: var(--red); }
+    .fut-card.tp strong { color: var(--green); }
+    .fut-card.entry strong { color: var(--neon-cyan); }
+
+    .fibo-strip {
+      background: rgba(18, 14, 36, 0.95);
+      border: 1px solid rgba(34, 211, 238, 0.22);
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-size: 0.71rem;
+      text-align: left;
+      margin-bottom: 8px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
 
     .confluence-alert {
       margin-top: 8px;
@@ -801,11 +881,29 @@
       text-align: left;
     }
 
+    .ref-sync-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
     .ref-sync-box label {
-      display: block;
       font-size: 0.71rem;
       color: #cbd5e1;
-      margin-bottom: 6px;
+    }
+
+    .restore-binance-btn {
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      font-size: 0.66rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .ref-sync-row { display: flex; gap: 6px; align-items: center; }
@@ -851,7 +949,10 @@
       color: var(--neon-cyan);
       margin-top: 5px;
       min-height: 14px;
+      line-height: 1.3;
     }
+
+    .sync-feedback.warn { color: #fde68a; }
 
     .signal-note {
       margin-top: 10px;
@@ -933,7 +1034,7 @@
   <div id="splash-screen">
     <div class="splash-ring"></div>
     <div class="brand-logo">SIGNAL <span>IA</span></div>
-    <div class="brand-sub">Quantum Market Engine</div>
+    <div class="brand-sub">Quantum Dual Engine</div>
   </div>
 
   <div class="app-container">
@@ -942,7 +1043,7 @@
         <div class="brand-logo">SIGNAL <span>IA</span></div>
         <div class="hud-status">
           <span class="pulse-beacon"></span>
-          <span>MOTOR IA • V3.13 PLAN & LIVE</span>
+          <span>MOTOR IA • V3.15 DUAL FUTUROS & OTC</span>
         </div>
       </div>
       <div class="top-actions">
@@ -951,17 +1052,22 @@
       </div>
     </header>
 
+    <div class="mode-switch-bar" id="mode-switch-bar">
+      <button class="mode-btn active" data-mode="FUTURES">📈 Futuros / Forex (SL & TP)</button>
+      <button class="mode-btn" data-mode="BINARY">⚡ Binarias / Corto Plazo</button>
+    </div>
+
     <div class="category-bar" id="category-bar">
-      <button class="cat-pill active" data-cat="OTC">OTC</button>
+      <button class="cat-pill active" data-cat="Índices">Índices / Fut.</button>
+      <button class="cat-pill" data-cat="Materias">Oro / Materias</button>
+      <button class="cat-pill" data-cat="OTC">Forex / OTC</button>
       <button class="cat-pill" data-cat="Cripto">Cripto 24/7</button>
-      <button class="cat-pill" data-cat="Índices">Índices</button>
-      <button class="cat-pill" data-cat="Materias">Materias</button>
       <button class="cat-pill" data-cat="Favoritos">★</button>
       <button class="icon-btn" id="btn-toggle-search" style="width:36px;height:36px;border-radius:12px;flex-shrink:0;">🔍</button>
     </div>
 
     <div class="search-box" id="search-box">
-      <input type="text" id="search-input" placeholder="Buscar activo (AUD/CHF OTC, GBP/USD OTC, EUR/USD OTC)..." />
+      <input type="text" id="search-input" placeholder="Buscar activo (Nasdaq, Oro, EUR/USD, BTCUSD)..." />
     </div>
 
     <div class="assets-grid" id="assets-grid"></div>
@@ -972,9 +1078,9 @@
       <div class="timeframe-row" id="timeframe-row">
         <button class="tf-btn" data-tf="15 s">15<br>s</button>
         <button class="tf-btn" data-tf="30 s">30<br>s</button>
-        <button class="tf-btn active" data-tf="1 min">1<br>min</button>
+        <button class="tf-btn" data-tf="1 min">1<br>min</button>
         <button class="tf-btn" data-tf="3 min">3<br>min</button>
-        <button class="tf-btn" data-tf="5 min">5<br>min</button>
+        <button class="tf-btn active" data-tf="5 min">5<br>min</button>
         <button class="tf-btn" data-tf="15 min">15<br>min</button>
       </div>
 
@@ -983,7 +1089,7 @@
       </div>
 
       <button class="analyze-btn" id="analyze-btn">
-        ⚡ <span id="analyze-label">Analizar EUR/USD OTC</span>
+        ⚡ <span id="analyze-label">Analizar Nasdaq 100 (NQ)</span>
       </button>
     </div>
   </div>
@@ -991,7 +1097,7 @@
   <div class="modal-backdrop" id="strategy-modal">
     <div class="modal-card">
       <div class="modal-header">
-        <div class="modal-title">Elige una estrategia</div>
+        <div class="modal-title">Elige una estrategia y plan</div>
         <button class="close-modal" onclick="closeModal('strategy-modal')">✕</button>
       </div>
       <div class="strat-grid" id="strat-grid">
@@ -1021,16 +1127,20 @@
         </div>
         <div class="strat-card" data-strat="TrullasTend">
           <div class="strat-name">Trullás Tend.</div>
-          <div class="strat-desc">Enfoque metódico de tendencia</div>
+          <div class="strat-desc">Estructura + EMA 50/200</div>
         </div>
         <div class="strat-card" data-strat="TrullasRetro">
           <div class="strat-name">Trullás Retro.</div>
-          <div class="strat-desc">Enfoque retroceso / impulso</div>
+          <div class="strat-desc">Retroceso Fibonacci + ATR</div>
         </div>
       </div>
 
       <div class="plan-box">
-        <div class="plan-box-title">Reglas del Plan de Sesión</div>
+        <div class="plan-box-title">Gestión de Riesgo & Sesión</div>
+        <div class="plan-row">
+          <span>Riesgo máx. por trade (USD):</span>
+          <input type="number" id="plan-risk-usd" min="1" step="1" value="10" />
+        </div>
         <div class="plan-row">
           <span>Máx. señales / sesión:</span>
           <select id="plan-max-trades">
@@ -1128,30 +1238,24 @@
     };
 
     const ASSETS = [
-      { id: "EURUSD_OTC", symbol: "EUR/USD OTC", cat: "OTC", price: 1.09628, decimals: 5, step: 0.00010, binanceSymbol: "EURUSDT", binanceStream: "eurusdt", live: true },
-      { id: "GBPUSD_OTC", symbol: "GBP/USD OTC", cat: "OTC", price: 1.26730, decimals: 5, step: 0.00010, binanceSymbol: "GBPUSDT", binanceStream: "gbpusdt", live: true },
-      { id: "USDJPY_OTC", symbol: "USD/JPY OTC", cat: "OTC", price: 154.320, decimals: 3, step: 0.010,   binanceSymbol: "USDCUSDT", binanceStream: "usdcusdt", priceScale: 154.32, live: true },
-      { id: "CADJPY_OTC", symbol: "CAD/JPY OTC", cat: "OTC", price: 109.750, decimals: 3, step: 0.010,   live: true, feedType: "LIVE_TICK" },
-      { id: "AUDCHF_OTC", symbol: "AUD/CHF OTC", cat: "OTC", price: 0.58420, decimals: 5, step: 0.00010, live: true, feedType: "LIVE_TICK" },
-      { id: "AUDUSD_OTC", symbol: "AUD/USD OTC", cat: "OTC", price: 0.65840, decimals: 5, step: 0.00010, live: true, feedType: "LIVE_TICK" },
-      { id: "EURGBP_OTC", symbol: "EUR/GBP OTC", cat: "OTC", price: 0.86320, decimals: 5, step: 0.00010, live: true, feedType: "LIVE_TICK" },
-      { id: "NZDUSD_OTC", symbol: "NZD/USD OTC", cat: "OTC", price: 0.59410, decimals: 5, step: 0.00010, live: true, feedType: "LIVE_TICK" },
-      { id: "BTCUSDT",  symbol: "BTCUSD",  cat: "Cripto", price: 96420.50, decimals: 2, binanceSymbol: "BTCUSDT",  binanceStream: "btcusdt",  live: true },
-      { id: "ETHUSDT",  symbol: "ETHUSD",  cat: "Cripto", price: 3412.80,  decimals: 2, binanceSymbol: "ETHUSDT",  binanceStream: "ethusdt",  live: true },
-      { id: "SOLUSDT",  symbol: "SOLUSD",  cat: "Cripto", price: 215.40,   decimals: 2, binanceSymbol: "SOLUSDT",  binanceStream: "solusdt",  live: true },
-      { id: "XRPUSDT",  symbol: "XRPUSD",  cat: "Cripto", price: 2.4180,   decimals: 4, binanceSymbol: "XRPUSDT",  binanceStream: "xrpusdt",  live: true },
-      { id: "BNBUSDT",  symbol: "BNBUSD",  cat: "Cripto", price: 685.20,   decimals: 2, binanceSymbol: "BNBUSDT",  binanceStream: "bnbusdt",  live: true },
-      { id: "ADAUSDT",  symbol: "ADAUSD",  cat: "Cripto", price: 0.8920,   decimals: 4, binanceSymbol: "ADAUSDT",  binanceStream: "adausdt",  live: true },
-      { id: "DOGEUSDT", symbol: "DOGEUSD", cat: "Cripto", price: 0.3420,   decimals: 4, binanceSymbol: "DOGEUSDT", binanceStream: "dogeusdt", live: true },
-      { id: "AVAXUSDT", symbol: "AVAXUSD", cat: "Cripto", price: 41.85,    decimals: 2, binanceSymbol: "AVAXUSDT", binanceStream: "avaxusdt", live: true },
-      { id: "DJI",   symbol: "^DJI",   cat: "Índices", price: 50370.50, decimals: 2, step: 5.00, live: true, feedType: "LIVE_TICK" },
-      { id: "GSPC",  symbol: "^GSPC",  cat: "Índices", price: 7212.20,  decimals: 2, step: 1.00, live: true, feedType: "LIVE_TICK" },
-      { id: "NDX",   symbol: "^NDX",   cat: "Índices", price: 22410.80, decimals: 2, step: 2.00, live: true, feedType: "LIVE_TICK" },
-      { id: "GDAXI", symbol: "^GDAXI", cat: "Índices", price: 25502.06, decimals: 2, step: 2.00, live: true, feedType: "LIVE_TICK" },
-      { id: "XAUUSD", symbol: "XAU/USD (Oro)",   cat: "Materias", price: 2745.60, decimals: 2, step: 0.50,  binanceSymbol: "PAXGUSDT", binanceStream: "paxgusdt", live: true },
-      { id: "XAGUSD", symbol: "XAG/USD (Plata)", cat: "Materias", price: 31.85,   decimals: 3, step: 0.020, live: true, feedType: "LIVE_TICK" },
-      { id: "USOIL",  symbol: "WTI Crudo",       cat: "Materias", price: 71.42,   decimals: 2, step: 0.05,  live: true, feedType: "LIVE_TICK" },
-      { id: "NATGAS", symbol: "Gas Natural",     cat: "Materias", price: 3.124,   decimals: 3, step: 0.005, live: true, feedType: "LIVE_TICK" }
+      { id: "NDX",   symbol: "Nasdaq 100 (NQ)", cat: "Índices", price: 21850.50, decimals: 2, step: 2.00, pointValue: 2, live: true },
+      { id: "GSPC",  symbol: "S&P 500 (ES)",    cat: "Índices", price: 6045.25,  decimals: 2, step: 1.00, pointValue: 5, live: true },
+      { id: "DJI",   symbol: "Dow Jones (YM)",  cat: "Índices", price: 44120.00, decimals: 2, step: 5.00, pointValue: 0.5, live: true },
+      { id: "GDAXI", symbol: "DAX 40 (FDAX)",   cat: "Índices", price: 20380.50, decimals: 2, step: 2.00, pointValue: 1, live: true },
+      { id: "XAUUSD", symbol: "XAU/USD (Oro)",   cat: "Materias", price: 2665.40, decimals: 2, step: 0.50, pointValue: 10, binanceSymbol: "PAXGUSDT", binanceStream: "paxgusdt", live: true },
+      { id: "XAGUSD", symbol: "XAG/USD (Plata)", cat: "Materias", price: 30.85,   decimals: 3, step: 0.020, pointValue: 1000, live: true },
+      { id: "USOIL",  symbol: "WTI Crudo (CL)",  cat: "Materias", price: 70.45,   decimals: 2, step: 0.05, pointValue: 100, live: true },
+      { id: "NATGAS", symbol: "Gas Natural (NG)",cat: "Materias", price: 3.124,   decimals: 3, step: 0.005, pointValue: 1000, live: true },
+      { id: "EURUSD_OTC", symbol: "EUR/USD", cat: "OTC", price: 1.05280, decimals: 5, step: 0.00010, pointValue: 10000, binanceSymbol: "EURUSDT", binanceStream: "eurusdt", live: true },
+      { id: "GBPUSD_OTC", symbol: "GBP/USD", cat: "OTC", price: 1.26730, decimals: 5, step: 0.00010, pointValue: 10000, binanceSymbol: "GBPUSDT", binanceStream: "gbpusdt", live: true },
+      { id: "USDJPY_OTC", symbol: "USD/JPY", cat: "OTC", price: 153.420, decimals: 3, step: 0.010,   pointValue: 65,    binanceSymbol: "USDCUSDT", binanceStream: "usdcusdt", priceScale: 153.42, live: true },
+      { id: "AUDUSD_OTC", symbol: "AUD/USD", cat: "OTC", price: 0.63840, decimals: 5, step: 0.00010, pointValue: 10000, live: true },
+      { id: "AUDCHF_OTC", symbol: "AUD/CHF", cat: "OTC", price: 0.56820, decimals: 5, step: 0.00010, pointValue: 10000, live: true },
+      { id: "EURGBP_OTC", symbol: "EUR/GBP", cat: "OTC", price: 0.83120, decimals: 5, step: 0.00010, pointValue: 10000, live: true },
+      { id: "BTCUSDT",  symbol: "BTCUSD",  cat: "Cripto", price: 96420.50, decimals: 2, pointValue: 0.01, binanceSymbol: "BTCUSDT",  binanceStream: "btcusdt",  live: true },
+      { id: "ETHUSDT",  symbol: "ETHUSD",  cat: "Cripto", price: 3412.80,  decimals: 2, pointValue: 0.1,  binanceSymbol: "ETHUSDT",  binanceStream: "ethusdt",  live: true },
+      { id: "SOLUSDT",  symbol: "SOLUSD",  cat: "Cripto", price: 215.40,   decimals: 2, pointValue: 1,    binanceSymbol: "SOLUSDT",  binanceStream: "solusdt",  live: true },
+      { id: "XRPUSDT",  symbol: "XRPUSD",  cat: "Cripto", price: 2.4180,   decimals: 4, pointValue: 100,  binanceSymbol: "XRPUSDT",  binanceStream: "xrpusdt",  live: true }
     ];
 
     const STRAT_LABELS = {
@@ -1168,8 +1272,8 @@
     function seedCandles(asset, basePrice) {
       asset.candles = [];
       let p = basePrice;
-      for (let i = 0; i < 60; i++) {
-        const vol = p * 0.00055;
+      for (let i = 0; i < 65; i++) {
+        const vol = p * 0.00065;
         const open = p;
         const close = open + (Math.random() - 0.5) * vol;
         const high = Math.max(open, close) + Math.random() * vol * 0.45;
@@ -1180,7 +1284,10 @@
       asset.price = p;
     }
 
-    ASSETS.forEach(asset => seedCandles(asset, asset.price));
+    ASSETS.forEach(asset => {
+      asset.manualOverride = false;
+      seedCandles(asset, asset.price);
+    });
 
     function safeLoadJSON(key, fallback) {
       try {
@@ -1192,14 +1299,16 @@
     }
 
     let state = {
-      category: "OTC",
-      selectedId: "EURUSD_OTC",
-      timeframe: "1 min",
+      tradeMode: localStorage.getItem("sig_trade_mode") || "FUTURES",
+      category: "Índices",
+      selectedId: "NDX",
+      timeframe: "5 min",
       strategy: "ALL",
       search: "",
+      riskUsd: parseFloat(localStorage.getItem("sig_risk_usd") || "10"),
       maxTradesPerSession: parseInt(localStorage.getItem("sig_max_trades") || "5", 10),
       maxConsecutiveLosses: parseInt(localStorage.getItem("sig_max_losses") || "2", 10),
-      favorites: safeLoadJSON("sig_favs", ["EURUSD_OTC", "GBPUSD_OTC", "XAUUSD"]),
+      favorites: safeLoadJSON("sig_favs", ["NDX", "XAUUSD", "EURUSD_OTC"]),
       history: safeLoadJSON("sig_hist", [])
     };
 
@@ -1209,7 +1318,7 @@
     let lastRecordedScan = { key: "", ts: 0 };
 
     function getSessionStats() {
-      const activeSignals = state.history.filter(h => h.dir === "ALZA" || h.dir === "BAJA");
+      const activeSignals = state.history.filter(h => h.dir === "ALZA" || h.dir === "BAJA" || h.dir === "LARGO" || h.dir === "CORTO");
       let consecutiveLosses = 0;
       for (const item of activeSignals) {
         if (item.outcome === "loss") consecutiveLosses += 1;
@@ -1248,6 +1357,7 @@
 
     function startEntryCountdown(initialSecs) {
       stopEntryCountdown();
+      if (state.tradeMode === "FUTURES") return;
       let remaining = Math.max(0, parseInt(initialSecs, 10) || 0);
       const el = document.getElementById("entry-countdown");
       if (!el) return;
@@ -1293,13 +1403,13 @@
         card.classList.toggle("active", card.dataset.strat === state.strategy);
       });
       const allBtn = document.getElementById("btn-all-strategies");
-      if (allBtn) {
-        allBtn.classList.toggle("active", state.strategy === "ALL");
-      }
+      if (allBtn) allBtn.classList.toggle("active", state.strategy === "ALL");
       const maxTradesEl = document.getElementById("plan-max-trades");
       const maxLossesEl = document.getElementById("plan-max-losses");
+      const riskEl = document.getElementById("plan-risk-usd");
       if (maxTradesEl) maxTradesEl.value = String(state.maxTradesPerSession);
       if (maxLossesEl) maxLossesEl.value = String(state.maxConsecutiveLosses);
+      if (riskEl) riskEl.value = String(state.riskUsd);
       updateStrategyLabel();
       updateSessionBanner();
     }
@@ -1327,7 +1437,7 @@
 
         let usedFallback = false;
         const asset = ASSETS.find(a => a.id === state.selectedId) || ASSETS[0];
-        if (asset.binanceSymbol) {
+        if (asset.binanceSymbol && !asset.manualOverride) {
           const ok = await fetchBinanceKlinesForAsset(asset, getBinanceInterval(state.timeframe));
           if (!ok) usedFallback = true;
         }
@@ -1336,13 +1446,13 @@
         const { sig, nowTime } = renderAnalysisModal(asset, usedFallback);
 
         const nowMs = Date.now();
-        const scanKey = `${asset.id}|${state.timeframe}|${sig.historyDir}|${sig.confluencia}|${sig.securityPct}`;
+        const scanKey = `${asset.id}|${state.tradeMode}|${state.timeframe}|${sig.historyDir}|${sig.confluencia}|${sig.securityPct}`;
         const isDuplicateBurst = lastRecordedScan.key === scanKey && (nowMs - lastRecordedScan.ts) < 4000;
 
         if (!isDuplicateBurst) {
           state.history.unshift({
             symbol: asset.symbol,
-            tf: state.timeframe,
+            tf: `${state.timeframe} • ${state.tradeMode === "FUTURES" ? "SL/TP" : "Corto"}`,
             dir: sig.historyDir,
             badgeClass: sig.historyBadgeClass,
             prob: `${sig.securityPct}% (${sig.confluencia})`,
@@ -1357,7 +1467,7 @@
 
         openModal("result-modal");
         startEntryCountdown(sig.entryWaitSecs);
-      }, 1400);
+      }, 1300);
     }
 
     function getBinanceInterval(tf) {
@@ -1374,7 +1484,7 @@
     }
 
     function applyLivePrice(asset, rawPrice) {
-      if (!asset) return;
+      if (!asset || asset.manualOverride) return;
       const newPrice = scaleBinancePrice(asset, rawPrice);
       if (Number.isNaN(newPrice) || newPrice <= 0) return;
       asset.price = newPrice;
@@ -1397,8 +1507,9 @@
       }
     }
 
-    async function fetchBinanceKlinesForAsset(asset, interval) {
+    async function fetchBinanceKlinesForAsset(asset, interval, force = false) {
       if (!asset || !asset.binanceSymbol) return false;
+      if (asset.manualOverride && !force) return false;
       try {
         const res = await fetchWithTimeout(`https://api.binance.com/api/v3/klines?symbol=${asset.binanceSymbol}&interval=${interval}&limit=65`);
         if (!res.ok) return false;
@@ -1422,7 +1533,7 @@
 
     async function syncLiveBinanceKlines() {
       const interval = getBinanceInterval(state.timeframe);
-      const liveAssets = ASSETS.filter(a => a.binanceSymbol);
+      const liveAssets = ASSETS.filter(a => a.binanceSymbol && !a.manualOverride);
       await Promise.allSettled(liveAssets.map(a => fetchBinanceKlinesForAsset(a, interval)));
     }
 
@@ -1437,7 +1548,7 @@
             if (!msg.data || !msg.data.s) return;
             const sym = msg.data.s.toUpperCase();
             const rawPrice = parseFloat(msg.data.p);
-            const matchingAssets = ASSETS.filter(a => a.binanceSymbol === sym);
+            const matchingAssets = ASSETS.filter(a => a.binanceSymbol === sym && !a.manualOverride);
             matchingAssets.forEach(asset => applyLivePrice(asset, rawPrice));
           } catch (e) {}
         };
@@ -1446,7 +1557,7 @@
 
     setInterval(() => {
       ASSETS.forEach(asset => {
-        if (!asset.binanceSymbol) {
+        if (!asset.binanceSymbol || asset.manualOverride) {
           const delta = (Math.random() - 0.495) * (asset.price * 0.00028);
           asset.price += delta;
           const last = asset.candles[asset.candles.length - 1];
@@ -1460,7 +1571,7 @@
 
     setInterval(() => {
       ASSETS.forEach(asset => {
-        if (!asset.binanceSymbol) {
+        if (!asset.binanceSymbol || asset.manualOverride) {
           const prev = asset.candles[asset.candles.length - 1].close;
           asset.candles.push({ open: prev, high: prev, low: prev, close: prev });
           if (asset.candles.length > 65) asset.candles.shift();
@@ -1582,7 +1693,9 @@
       grid.innerHTML = filtered.map(a => {
         const isSel = a.id === state.selectedId;
         const isFav = state.favorites.includes(a.id);
-        const badgeTag = `<span class="live-pill">LIVE</span>`;
+        const badgeTag = a.manualOverride
+          ? `<span class="live-pill manual">AJUSTE</span>`
+          : `<span class="live-pill">LIVE</span>`;
         const iconTxt = a.binanceSymbol ? "⚡" : "◈";
         return `
           <div class="asset-card ${isSel ? "selected" : ""}" data-id="${a.id}" onclick="selectAsset('${a.id}')">
@@ -1628,6 +1741,25 @@
       return Math.round(100 - 100 / (1 + rs));
     }
 
+    function calcATR(candles, period = 14) {
+      if (!candles || candles.length < 2) return 0;
+      const slice = candles.slice(-(period + 1));
+      let sum = 0;
+      let count = 0;
+      for (let i = 1; i < slice.length; i++) {
+        const cur = slice[i];
+        const prev = slice[i - 1];
+        const tr = Math.max(
+          cur.high - cur.low,
+          Math.abs(cur.high - prev.close),
+          Math.abs(cur.low - prev.close)
+        );
+        sum += tr;
+        count++;
+      }
+      return count > 0 ? sum / count : 0;
+    }
+
     function calcBollinger(closes, period = 20, mult = 2) {
       const slice = closes.slice(-period);
       if (!slice.length) return { upper: 0, mid: 0, lower: 0 };
@@ -1658,6 +1790,12 @@
       const ema26 = calcEMA(closes.slice(-32), 26);
       const rsi = calcRSI(closes, 14);
       const bb = calcBollinger(closes, 20, 2);
+      const atr = Math.max(asset.step || asset.price * 0.0003, calcATR(asset.candles, 14));
+
+      const recentSlice = asset.candles.slice(-24);
+      const swingHigh = recentSlice.reduce((m, c) => Math.max(m, c.high), -Infinity);
+      const swingLow = recentSlice.reduce((m, c) => Math.min(m, c.low), Infinity);
+      const swingSpan = Math.max(atr, swingHigh - swingLow);
 
       const last = asset.candles[asset.candles.length - 1] || { open: asset.price, close: asset.price, high: asset.price, low: asset.price };
       const prevClose = closes.length >= 4 ? closes[closes.length - 4] : closes[0];
@@ -1709,12 +1847,26 @@
         securityPct = Math.min(94, base + rsiStrength + trendBonus);
       }
 
+      const slDistance = atr * 1.4;
+      const entryPrice = asset.price;
+      const stopLoss = isBuy ? entryPrice - slDistance : entryPrice + slDistance;
+      const takeProfit1 = isBuy ? entryPrice + slDistance * 1.5 : entryPrice - slDistance * 1.5;
+      const takeProfit2 = isBuy ? entryPrice + slDistance * 2.5 : entryPrice - slDistance * 2.5;
+
+      const fib382 = isBuy ? swingHigh - swingSpan * 0.382 : swingLow + swingSpan * 0.382;
+      const fib500 = isBuy ? swingHigh - swingSpan * 0.500 : swingLow + swingSpan * 0.500;
+      const fib618 = isBuy ? swingHigh - swingSpan * 0.618 : swingLow + swingSpan * 0.618;
+
+      const pv = asset.pointValue || 1;
+      const rawUnits = slDistance > 0 ? state.riskUsd / (slDistance * pv) : 0;
+      const suggestedUnits = Math.max(0.01, Math.round(rawUnits * 100) / 100);
+
       const allStrats = ["Quantum", "Cipher", "Nexus", "Helix", "Specter", "Zenith", "TrullasTend", "TrullasRetro"];
       const activeStrats = state.strategy === "ALL" ? allStrats : [state.strategy];
       const strategyScores = activeStrats.map((key, idx) => {
         let baseAlignment = hasStrongConfluence ? securityPct : Math.max(45, securityPct - 3);
         if (key === "TrullasTend") baseAlignment += (asset.price >= ema50 ? 2 : -2);
-        if (key === "TrullasRetro") baseAlignment += (Math.abs(asset.price - bb.mid) <= Math.max(1e-9, (bb.upper - bb.lower) * 0.25) ? 2 : -1);
+        if (key === "TrullasRetro") baseAlignment += (Math.abs(asset.price - fib500) <= atr * 1.2 ? 2 : -1);
         const jitter = ((idx * 3 + alignedCount) % 5) - 2;
         const pct = Math.max(42, Math.min(95, baseAlignment + jitter));
         return { name: STRAT_LABELS[key] || key, pct };
@@ -1724,21 +1876,31 @@
       const secsToCandleClose = (60 - secInMinute) % 60;
       const entryWaitSecs = secsToCandleClose >= 12 ? Math.max(6, secsToCandleClose - 10) : (secsToCandleClose > 0 ? secsToCandleClose : 15);
 
+      const isFutures = state.tradeMode === "FUTURES";
       const dirText = !hasStrongConfluence
         ? "ESPERAR (NO OPERAR)"
-        : (isBuy ? "OPERATIVA AL ALZA" : "OPERATIVA A LA BAJA");
+        : (isFutures
+            ? (isBuy ? "COMPRA / LARGO" : "VENTA / CORTO")
+            : (isBuy ? "OPERATIVA AL ALZA" : "OPERATIVA A LA BAJA"));
 
       const dirClass = !hasStrongConfluence ? "wait" : (isBuy ? "buy" : "sell");
-      const historyDir = !hasStrongConfluence ? "ESPERA" : (isBuy ? "ALZA" : "BAJA");
+      const historyDir = !hasStrongConfluence ? "ESPERA" : (isFutures ? (isBuy ? "LARGO" : "CORTO") : (isBuy ? "ALZA" : "BAJA"));
       const historyBadgeClass = !hasStrongConfluence ? "badge-wait" : (isBuy ? "badge-buy" : "badge-sell");
 
-      const srcTag = asset.binanceSymbol || "Motor LIVE";
-      const feedLabel = asset.binanceSymbol
-        ? (usedFallback ? `${srcTag} (${getBinanceInterval(state.timeframe)}) • Caché` : `${srcTag} (${getBinanceInterval(state.timeframe)})`)
-        : `${srcTag} (${state.timeframe})`;
+      let feedLabel;
+      if (asset.manualOverride) {
+        feedLabel = `Ajuste manual (${state.timeframe})`;
+      } else if (asset.binanceSymbol) {
+        feedLabel = usedFallback
+          ? `${asset.binanceSymbol} (${getBinanceInterval(state.timeframe)}) • Caché`
+          : `${asset.binanceSymbol} (${getBinanceInterval(state.timeframe)})`;
+      } else {
+        feedLabel = `Referencia (${state.timeframe})`;
+      }
 
       return {
         isBuy,
+        isFutures,
         dirText,
         dirClass,
         historyDir,
@@ -1749,6 +1911,14 @@
         isFlatMarket,
         sessionStats,
         entryWaitSecs,
+        entryPrice,
+        stopLoss,
+        takeProfit1,
+        takeProfit2,
+        fib382,
+        fib500,
+        fib618,
+        suggestedUnits,
         strategyModeLabel: state.strategy === "ALL" ? "Todas las estrategias" : (STRAT_LABELS[state.strategy] || state.strategy),
         strategyScores,
         rsi,
@@ -1757,7 +1927,7 @@
       };
     }
 
-    function renderAnalysisModal(asset, usedFallback = false, syncNotice = "") {
+    function renderAnalysisModal(asset, usedFallback = false, syncNotice = "", isWarning = false) {
       const sig = computeTechnicalSignal(asset, usedFallback);
       const nowTime = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       const ringColor = !sig.hasStrongConfluence ? "#f59e0b" : (sig.isBuy ? "#10b981" : "#ef4444");
@@ -1789,9 +1959,50 @@
         alertHTML = `<div class="confluence-alert"><strong>Filtro 4/6 activo (${sig.confluencia}):</strong> señales divididas. Conviene esperar mejor confluencia.</div>`;
       }
 
-      const syncHTML = !asset.binanceSymbol ? `
+      const executionHTML = sig.isFutures ? `
+        <div class="futures-grid">
+          <div class="fut-card entry">
+            <span>Precio Entrada</span>
+            <strong>${formatPrice(sig.entryPrice, asset.decimals)}</strong>
+          </div>
+          <div class="fut-card sl">
+            <span>Stop Loss (1.4 ATR)</span>
+            <strong>${formatPrice(sig.stopLoss, asset.decimals)}</strong>
+          </div>
+          <div class="fut-card tp">
+            <span>Take Profit 1 (1:1.5)</span>
+            <strong>${formatPrice(sig.takeProfit1, asset.decimals)}</strong>
+          </div>
+          <div class="fut-card tp">
+            <span>Take Profit 2 (1:2.5)</span>
+            <strong>${formatPrice(sig.takeProfit2, asset.decimals)}</strong>
+          </div>
+        </div>
+        <div class="fibo-strip">
+          <div><strong>Zonas Fibonacci (Retroceso):</strong> 38.2%: <strong>${formatPrice(sig.fib382, asset.decimals)}</strong> • 50%: <strong>${formatPrice(sig.fib500, asset.decimals)}</strong> • 61.8%: <strong>${formatPrice(sig.fib618, asset.decimals)}</strong></div>
+          <div style="margin-top:3px;"><strong>Riesgo plan ($${state.riskUsd}):</strong> tamaño sugerido de referencia <strong>${sig.suggestedUnits}</strong> lotes/unid.</div>
+        </div>
+      ` : `
+        <div class="entry-strip">
+          <div>Entrada: <strong id="entry-countdown">${sig.entryWaitSecs}s</strong></div>
+          <div>Precio: <strong>${formatPrice(asset.price, asset.decimals)}</strong></div>
+        </div>
+      `;
+
+      const restoreBtnHTML = asset.binanceSymbol && asset.manualOverride
+        ? `<button type="button" class="restore-binance-btn" onclick="restoreBinanceFeed('${asset.id}')">⚡ Volver a Binance LIVE</button>`
+        : "";
+
+      const syncTitle = asset.binanceSymbol
+        ? (asset.manualOverride ? `Ajuste activo (Binance pausado en ${asset.symbol}):` : `Ajustar precio solo si deseas (${asset.symbol} • Binance LIVE activo):`)
+        : `Sincronizar precio de tu bróker (${asset.symbol}):`;
+
+      const syncHTML = `
         <div class="ref-sync-box">
-          <label for="ref-price-input">Ajustar precio base LIVE (${asset.symbol}):</label>
+          <div class="ref-sync-head">
+            <label for="ref-price-input">${syncTitle}</label>
+            ${restoreBtnHTML}
+          </div>
           <div class="ref-sync-row">
             <button type="button" class="mini-action-btn" onclick="nudgeReference('${asset.id}', -1)">−</button>
             <input id="ref-price-input" type="text" inputmode="decimal" value="${asset.price.toFixed(asset.decimals)}" />
@@ -1799,9 +2010,9 @@
             <button type="button" class="mini-action-btn" onclick="pasteAndSyncReference('${asset.id}')">Pegar</button>
             <button type="button" class="ref-sync-btn" onclick="applyManualReference('${asset.id}')">OK</button>
           </div>
-          <div class="sync-feedback" id="sync-feedback">${syncNotice}</div>
+          <div class="sync-feedback ${isWarning ? "warn" : ""}" id="sync-feedback">${syncNotice}</div>
         </div>
-      ` : "";
+      `;
 
       document.getElementById("res-asset-title").textContent = `${asset.symbol} • ${state.timeframe}`;
       document.getElementById("res-content").innerHTML = `
@@ -1819,11 +2030,7 @@
           </div>
         </div>
 
-        <div class="entry-strip">
-          <div>Entrada: <strong id="entry-countdown">${sig.entryWaitSecs}s</strong></div>
-          <div>Precio: <strong>${formatPrice(asset.price, asset.decimals)}</strong></div>
-        </div>
-
+        ${executionHTML}
         ${alertHTML}
 
         <div class="section-sub">Estrategias utilizadas</div>
@@ -1835,7 +2042,7 @@
         ${syncHTML}
 
         <div class="signal-note">
-          El % refleja alineación técnica actual (RSI ${sig.rsi}), no un winrate garantizado del 100 %. Usa gestión de riesgo prudente y registra tus resultados reales en la bitácora (🕒). No constituye asesoramiento financiero.
+          Herramienta educativa de cálculo técnico (RSI ${sig.rsi}). En futuros reales debes validar precio, comisiones y volumen directamente en tu bróker (NinjaTrader, Quantower, MT5/cTrader). No constituye asesoramiento financiero.
         </div>
       `;
 
@@ -1849,20 +2056,42 @@
       return match ? parseFloat(match[0]) : NaN;
     }
 
-    function applyManualReference(id, customMessage = "Precio sincronizado correctamente.") {
+    function applyManualReference(id, customMessage = "") {
       const asset = ASSETS.find(a => a.id === id);
       const input = document.getElementById("ref-price-input");
       if (!asset || !input) return;
       const parsed = parsePriceText(input.value);
-      if (Number.isNaN(parsed) || parsed <= 0) {
+      if (!Number.isFinite(parsed) || parsed <= 0) {
         const fb = document.getElementById("sync-feedback");
-        if (fb) fb.textContent = "Ingresa o pega un número válido.";
+        if (fb) {
+          fb.textContent = "Ingresa o pega un número mayor que cero.";
+          fb.classList.add("warn");
+        }
         return;
       }
 
+      const diffRatio = asset.price > 0 ? Math.abs(parsed - asset.price) / asset.price : 0;
+      const largeDiff = diffRatio > 0.02;
+
+      asset.manualOverride = true;
       seedCandles(asset, parsed);
-      updateCardDOM(asset);
-      const { sig } = renderAnalysisModal(asset, false, customMessage);
+      renderGrid();
+
+      const msg = customMessage || (largeDiff
+        ? `Ajustado a ${parsed.toFixed(asset.decimals)} (diferencia del ${(diffRatio * 100).toFixed(2)}% frente al precio previo; verifica el par y decimales).`
+        : `Precio ajustado en ${asset.symbol} (Binance LIVE pausado en este par hasta restaurar).`);
+
+      const { sig } = renderAnalysisModal(asset, false, msg, largeDiff);
+      startEntryCountdown(sig.entryWaitSecs);
+    }
+
+    async function restoreBinanceFeed(id) {
+      const asset = ASSETS.find(a => a.id === id);
+      if (!asset || !asset.binanceSymbol) return;
+      asset.manualOverride = false;
+      await fetchBinanceKlinesForAsset(asset, getBinanceInterval(state.timeframe), true);
+      renderGrid();
+      const { sig } = renderAnalysisModal(asset, false, "Flujo real de Binance restaurado en este activo.", false);
       startEntryCountdown(sig.entryWaitSecs);
     }
 
@@ -1871,7 +2100,7 @@
       const input = document.getElementById("ref-price-input");
       if (!asset || !input) return;
       const current = parsePriceText(input.value);
-      const base = Number.isNaN(current) ? asset.price : current;
+      const base = Number.isFinite(current) ? current : asset.price;
       const step = asset.step || Math.pow(10, -(asset.decimals - 1));
       const nextVal = Math.max(step, base + dir * step);
       input.value = nextVal.toFixed(asset.decimals);
@@ -1885,23 +2114,32 @@
         if (!navigator.clipboard || !navigator.clipboard.readText) {
           input.focus();
           const fb = document.getElementById("sync-feedback");
-          if (fb) fb.textContent = "Mantén pulsado el campo y toca Pegar.";
+          if (fb) {
+            fb.textContent = "Mantén pulsado el campo y toca Pegar.";
+            fb.classList.add("warn");
+          }
           return;
         }
         const text = await navigator.clipboard.readText();
         const parsed = parsePriceText(text);
-        if (Number.isNaN(parsed) || parsed <= 0) {
+        if (!Number.isFinite(parsed) || parsed <= 0) {
           const fb = document.getElementById("sync-feedback");
-          if (fb) fb.textContent = "El portapapeles no tiene un precio válido.";
+          if (fb) {
+            fb.textContent = "El portapapeles no tiene un número válido.";
+            fb.classList.add("warn");
+          }
           return;
         }
         const asset = ASSETS.find(a => a.id === id);
         input.value = asset ? parsed.toFixed(asset.decimals) : String(parsed);
-        applyManualReference(id, "Pegado y sincronizado desde portapapeles.");
+        applyManualReference(id);
       } catch (e) {
         input.focus();
         const fb = document.getElementById("sync-feedback");
-        if (fb) fb.textContent = "Permiso denegado: mantén pulsado el campo y pega.";
+        if (fb) {
+          fb.textContent = "Permiso denegado: mantén pulsado el campo y pega.";
+          fb.classList.add("warn");
+        }
       }
     }
 
@@ -1936,9 +2174,7 @@
         <div style="font-size:0.71rem;color:var(--neon-cyan);">${totalClosed} cerradas</div>
       `;
 
-      if (clearBtn) {
-        clearBtn.style.display = state.history.length ? "block" : "none";
-      }
+      if (clearBtn) clearBtn.style.display = state.history.length ? "block" : "none";
 
       if (!state.history.length) {
         list.innerHTML = `<div style="text-align:center;color:var(--text-dim);padding:18px;font-size:0.84rem;">Bitácora limpia. Genera señales para empezar a medir tu winrate real.</div>`;
@@ -1967,6 +2203,20 @@
         `;
       }).join("");
     }
+
+    function syncModeButtons() {
+      document.querySelectorAll(".mode-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === state.tradeMode);
+      });
+    }
+
+    document.getElementById("mode-switch-bar").addEventListener("click", (e) => {
+      const btn = e.target.closest(".mode-btn");
+      if (!btn) return;
+      state.tradeMode = btn.dataset.mode;
+      localStorage.setItem("sig_trade_mode", state.tradeMode);
+      syncModeButtons();
+    });
 
     document.getElementById("category-bar").addEventListener("click", (e) => {
       const pill = e.target.closest(".cat-pill");
@@ -2003,6 +2253,12 @@
       if (!card) return;
       state.strategy = card.dataset.strat;
       syncStrategyUI();
+    });
+
+    document.getElementById("plan-risk-usd").addEventListener("change", (e) => {
+      const val = parseFloat(e.target.value);
+      state.riskUsd = Number.isFinite(val) && val > 0 ? val : 10;
+      localStorage.setItem("sig_risk_usd", String(state.riskUsd));
     });
 
     document.getElementById("plan-max-trades").addEventListener("change", (e) => {
@@ -2058,11 +2314,12 @@
         <div><strong>Trader:</strong> ${tgUser.first_name || "Trader"}</div>
         <div><strong>Usuario:</strong> @${tgUser.username || "sin_usuario"}</div>
         <div><strong>ID:</strong> ${tgUser.id || "N/A"}</div>
-        <div><strong>Motor:</strong> Quantum HUD v3.13 • Plan y Control Activo</div>
+        <div><strong>Motor:</strong> Quantum Dual HUD v3.15 • Futuros SL/TP + Corto Plazo</div>
       `;
       openModal("profile-modal");
     });
 
+    syncModeButtons();
     updateStrategyLabel();
     updateSessionBanner();
     renderGrid();
