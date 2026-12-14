@@ -377,7 +377,7 @@
       border-radius: 12px;
       padding: 6px 10px;
       text-align: center;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       color: #cbd5e1;
       margin-bottom: 8px;
     }
@@ -535,6 +535,44 @@
 
     .strat-name { font-size: 0.84rem; font-weight: 800; color: #f8fafc; }
     .strat-desc { font-size: 0.68rem; color: var(--text-dim); margin-top: 2px; }
+
+    .plan-box {
+      background: rgba(22, 17, 44, 0.9);
+      border: 1px solid var(--border-glass);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .plan-box-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--neon-cyan);
+      margin-bottom: 6px;
+    }
+
+    .plan-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .plan-row:last-child { margin-bottom: 0; }
+
+    .plan-row select {
+      background: #090714;
+      color: #fff;
+      border: 1px solid var(--border-glass);
+      border-radius: 8px;
+      padding: 4px 7px;
+      font-size: 0.73rem;
+      outline: none;
+    }
 
     .scan-box {
       text-align: center;
@@ -714,14 +752,21 @@
       border: 1px solid rgba(139, 92, 246, 0.15);
       border-radius: 9px;
       padding: 6px 8px;
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 3px;
     }
 
-    .strat-pill-item span { color: var(--text-dim); }
-    .strat-pill-item strong { color: #e2e8f0; }
+    .strat-pill-item span {
+      color: var(--text-dim);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .strat-pill-item strong { color: #e2e8f0; flex-shrink: 0; }
 
     .ind-list {
       display: grid;
@@ -897,7 +942,7 @@
         <div class="brand-logo">SIGNAL <span>IA</span></div>
         <div class="hud-status">
           <span class="pulse-beacon"></span>
-          <span>MOTOR IA • V3.12 TODOS LIVE</span>
+          <span>MOTOR IA • V3.13 PLAN & LIVE</span>
         </div>
       </div>
       <div class="top-actions">
@@ -934,7 +979,7 @@
       </div>
 
       <div class="quota-banner">
-        <span class="cyan">Estrategia:</span> <span id="active-strat-label">Todas las estrategias</span> • <span class="cyan">Filtro 4/6</span>
+        <span class="cyan">Estrategia:</span> <span id="active-strat-label">Todas las estrategias</span> • <span id="session-status-label">Plan 0/5</span>
       </div>
 
       <button class="analyze-btn" id="analyze-btn">
@@ -974,7 +1019,36 @@
           <div class="strat-name">Zenith</div>
           <div class="strat-desc">Momentum y vela</div>
         </div>
+        <div class="strat-card" data-strat="TrullasTend">
+          <div class="strat-name">Trullás Tend.</div>
+          <div class="strat-desc">Enfoque metódico de tendencia</div>
+        </div>
+        <div class="strat-card" data-strat="TrullasRetro">
+          <div class="strat-name">Trullás Retro.</div>
+          <div class="strat-desc">Enfoque retroceso / impulso</div>
+        </div>
       </div>
+
+      <div class="plan-box">
+        <div class="plan-box-title">Reglas del Plan de Sesión</div>
+        <div class="plan-row">
+          <span>Máx. señales / sesión:</span>
+          <select id="plan-max-trades">
+            <option value="3">3 señales</option>
+            <option value="5" selected>5 señales</option>
+            <option value="8">8 señales</option>
+          </select>
+        </div>
+        <div class="plan-row">
+          <span>Pausa tras pérdidas seguidas:</span>
+          <select id="plan-max-losses">
+            <option value="1">1 pérdida</option>
+            <option value="2" selected>2 pérdidas</option>
+            <option value="3">3 pérdidas</option>
+          </select>
+        </div>
+      </div>
+
       <button class="secondary-btn active" id="btn-all-strategies">✦ Usar todas las estrategias</button>
       <button class="analyze-btn" id="btn-run-scan" style="margin-top:8px;">⚡ Analizar</button>
     </div>
@@ -1080,6 +1154,17 @@
       { id: "NATGAS", symbol: "Gas Natural",     cat: "Materias", price: 3.124,   decimals: 3, step: 0.005, live: true, feedType: "LIVE_TICK" }
     ];
 
+    const STRAT_LABELS = {
+      Quantum: "Quantum",
+      Cipher: "Cipher",
+      Nexus: "Nexus",
+      Helix: "Helix",
+      Specter: "Specter",
+      Zenith: "Zenith",
+      TrullasTend: "Trullás Tend.",
+      TrullasRetro: "Trullás Retro."
+    };
+
     function seedCandles(asset, basePrice) {
       asset.candles = [];
       let p = basePrice;
@@ -1112,6 +1197,8 @@
       timeframe: "1 min",
       strategy: "ALL",
       search: "",
+      maxTradesPerSession: parseInt(localStorage.getItem("sig_max_trades") || "5", 10),
+      maxConsecutiveLosses: parseInt(localStorage.getItem("sig_max_losses") || "2", 10),
       favorites: safeLoadJSON("sig_favs", ["EURUSD_OTC", "GBPUSD_OTC", "XAUUSD"]),
       history: safeLoadJSON("sig_hist", [])
     };
@@ -1120,6 +1207,37 @@
     let scanCancelled = false;
     let countdownInterval = null;
     let lastRecordedScan = { key: "", ts: 0 };
+
+    function getSessionStats() {
+      const activeSignals = state.history.filter(h => h.dir === "ALZA" || h.dir === "BAJA");
+      let consecutiveLosses = 0;
+      for (const item of activeSignals) {
+        if (item.outcome === "loss") consecutiveLosses += 1;
+        else if (item.outcome === "win") break;
+      }
+      const reachedTradeLimit = activeSignals.length >= state.maxTradesPerSession;
+      const reachedLossPause = consecutiveLosses >= state.maxConsecutiveLosses;
+      return {
+        activeCount: activeSignals.length,
+        consecutiveLosses,
+        reachedTradeLimit,
+        reachedLossPause,
+        planBlocked: reachedTradeLimit || reachedLossPause
+      };
+    }
+
+    function updateSessionBanner() {
+      const stats = getSessionStats();
+      const el = document.getElementById("session-status-label");
+      if (!el) return;
+      if (stats.reachedLossPause) {
+        el.textContent = `Pausa plan (${stats.consecutiveLosses}P)`;
+      } else if (stats.reachedTradeLimit) {
+        el.textContent = `Límite plan (${stats.activeCount}/${state.maxTradesPerSession})`;
+      } else {
+        el.textContent = `Plan ${stats.activeCount}/${state.maxTradesPerSession}`;
+      }
+    }
 
     function stopEntryCountdown() {
       if (countdownInterval) {
@@ -1163,7 +1281,11 @@
 
     function updateStrategyLabel() {
       const el = document.getElementById("active-strat-label");
-      if (el) el.textContent = state.strategy === "ALL" ? "Todas las estrategias" : state.strategy;
+      if (el) {
+        el.textContent = state.strategy === "ALL"
+          ? "Todas las estrategias"
+          : (STRAT_LABELS[state.strategy] || state.strategy);
+      }
     }
 
     function syncStrategyUI() {
@@ -1174,7 +1296,12 @@
       if (allBtn) {
         allBtn.classList.toggle("active", state.strategy === "ALL");
       }
+      const maxTradesEl = document.getElementById("plan-max-trades");
+      const maxLossesEl = document.getElementById("plan-max-losses");
+      if (maxTradesEl) maxTradesEl.value = String(state.maxTradesPerSession);
+      if (maxLossesEl) maxLossesEl.value = String(state.maxConsecutiveLosses);
       updateStrategyLabel();
+      updateSessionBanner();
     }
 
     function openStrategyPicker() {
@@ -1187,8 +1314,10 @@
     function executeScan() {
       closeModal("strategy-modal");
       scanCancelled = false;
-      document.getElementById("scan-sub").textContent =
-        state.strategy === "ALL" ? "TODAS LAS ESTRATEGIAS" : `ESTRATEGIA ${state.strategy.toUpperCase()}`;
+      const modeName = state.strategy === "ALL"
+        ? "TODAS LAS ESTRATEGIAS"
+        : (STRAT_LABELS[state.strategy] || state.strategy).toUpperCase();
+      document.getElementById("scan-sub").textContent = modeName;
       openModal("scan-modal");
 
       clearTimeout(scanTimer);
@@ -1223,6 +1352,7 @@
           state.history = state.history.slice(0, 40);
           localStorage.setItem("sig_hist", JSON.stringify(state.history));
           lastRecordedScan = { key: scanKey, ts: nowMs };
+          updateSessionBanner();
         }
 
         openModal("result-modal");
@@ -1562,7 +1692,9 @@
       const isBuy = buyVotes >= sellVotes;
       const alignedCount = isBuy ? buyVotes : sellVotes;
       const opposingCount = isBuy ? sellVotes : buyVotes;
-      const hasStrongConfluence = alignedCount >= 4 && !isFlatMarket;
+
+      const sessionStats = getSessionStats();
+      const hasStrongConfluence = alignedCount >= 4 && !isFlatMarket && !sessionStats.planBlocked;
 
       const emaGapRatio = ema21 > 0 ? Math.abs(ema7 - ema21) / ema21 : 0;
       const rsiStrength = Math.min(5, Math.round(Math.abs(rsi - 50) / 5));
@@ -1577,13 +1709,15 @@
         securityPct = Math.min(94, base + rsiStrength + trendBonus);
       }
 
-      const allStrats = ["Quantum", "Cipher", "Nexus", "Helix", "Specter", "Zenith"];
+      const allStrats = ["Quantum", "Cipher", "Nexus", "Helix", "Specter", "Zenith", "TrullasTend", "TrullasRetro"];
       const activeStrats = state.strategy === "ALL" ? allStrats : [state.strategy];
-      const strategyScores = activeStrats.map((name, idx) => {
-        const baseAlignment = hasStrongConfluence ? securityPct : Math.max(45, securityPct - 3);
-        const jitter = ((idx * 3 + alignedCount) % 7) - 3;
+      const strategyScores = activeStrats.map((key, idx) => {
+        let baseAlignment = hasStrongConfluence ? securityPct : Math.max(45, securityPct - 3);
+        if (key === "TrullasTend") baseAlignment += (asset.price >= ema50 ? 2 : -2);
+        if (key === "TrullasRetro") baseAlignment += (Math.abs(asset.price - bb.mid) <= Math.max(1e-9, (bb.upper - bb.lower) * 0.25) ? 2 : -1);
+        const jitter = ((idx * 3 + alignedCount) % 5) - 2;
         const pct = Math.max(42, Math.min(95, baseAlignment + jitter));
-        return { name, pct };
+        return { name: STRAT_LABELS[key] || key, pct };
       });
 
       const secInMinute = new Date().getSeconds();
@@ -1613,8 +1747,9 @@
         confluencia: `${alignedCount}/6`,
         hasStrongConfluence,
         isFlatMarket,
+        sessionStats,
         entryWaitSecs,
-        strategyModeLabel: state.strategy === "ALL" ? "Todas las estrategias" : state.strategy,
+        strategyModeLabel: state.strategy === "ALL" ? "Todas las estrategias" : (STRAT_LABELS[state.strategy] || state.strategy),
         strategyScores,
         rsi,
         feedLabel,
@@ -1642,10 +1777,14 @@
       `).join("");
 
       let alertHTML;
-      if (sig.isFlatMarket) {
+      if (sig.sessionStats.reachedLossPause) {
+        alertHTML = `<div class="confluence-alert"><strong>Pausa por plan:</strong> alcanzaste ${sig.sessionStats.consecutiveLosses} pérdidas seguidas registradas. Detén o revisa en la bitácora (🕒).</div>`;
+      } else if (sig.sessionStats.reachedTradeLimit) {
+        alertHTML = `<div class="confluence-alert"><strong>Límite de sesión alcanzado:</strong> ya registraste ${sig.sessionStats.activeCount}/${state.maxTradesPerSession} operativas activas en el plan.</div>`;
+      } else if (sig.isFlatMarket) {
         alertHTML = `<div class="confluence-alert"><strong>Volatilidad baja:</strong> velas estrechas / rango lateral. Evita forzar entrada.</div>`;
       } else if (sig.hasStrongConfluence) {
-        alertHTML = `<div class="confluence-ok"><strong>Confluencia sólida (${sig.confluencia}):</strong> al menos 4 de 6 factores respaldan la dirección.</div>`;
+        alertHTML = `<div class="confluence-ok"><strong>Confluencia sólida (${sig.confluencia}):</strong> al menos 4 de 6 factores respaldan la dirección (${sig.sessionStats.activeCount}/${state.maxTradesPerSession} en sesión).</div>`;
       } else {
         alertHTML = `<div class="confluence-alert"><strong>Filtro 4/6 activo (${sig.confluencia}):</strong> señales divididas. Conviene esperar mejor confluencia.</div>`;
       }
@@ -1770,6 +1909,7 @@
       if (!state.history[index]) return;
       state.history[index].outcome = state.history[index].outcome === outcome ? null : outcome;
       localStorage.setItem("sig_hist", JSON.stringify(state.history));
+      updateSessionBanner();
       renderHistoryModal();
     }
 
@@ -1777,6 +1917,7 @@
       state.history = [];
       lastRecordedScan = { key: "", ts: 0 };
       localStorage.setItem("sig_hist", JSON.stringify(state.history));
+      updateSessionBanner();
       renderHistoryModal();
     }
 
@@ -1864,6 +2005,18 @@
       syncStrategyUI();
     });
 
+    document.getElementById("plan-max-trades").addEventListener("change", (e) => {
+      state.maxTradesPerSession = parseInt(e.target.value, 10) || 5;
+      localStorage.setItem("sig_max_trades", String(state.maxTradesPerSession));
+      updateSessionBanner();
+    });
+
+    document.getElementById("plan-max-losses").addEventListener("change", (e) => {
+      state.maxConsecutiveLosses = parseInt(e.target.value, 10) || 2;
+      localStorage.setItem("sig_max_losses", String(state.maxConsecutiveLosses));
+      updateSessionBanner();
+    });
+
     document.getElementById("btn-all-strategies").addEventListener("click", () => {
       state.strategy = "ALL";
       syncStrategyUI();
@@ -1905,12 +2058,13 @@
         <div><strong>Trader:</strong> ${tgUser.first_name || "Trader"}</div>
         <div><strong>Usuario:</strong> @${tgUser.username || "sin_usuario"}</div>
         <div><strong>ID:</strong> ${tgUser.id || "N/A"}</div>
-        <div><strong>Motor:</strong> Quantum HUD v3.12 • Todos los Activos en LIVE</div>
+        <div><strong>Motor:</strong> Quantum HUD v3.13 • Plan y Control Activo</div>
       `;
       openModal("profile-modal");
     });
 
     updateStrategyLabel();
+    updateSessionBanner();
     renderGrid();
     syncLiveBinanceKlines();
     connectBinanceStream();
