@@ -434,6 +434,25 @@
       box-shadow: 0 0 14px rgba(34, 211, 238, 0.24);
     }
 
+    .danger-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      background: rgba(127, 29, 29, 0.22);
+      color: #fca5a5;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: 0.18s;
+    }
+
+    .danger-btn:active {
+      transform: scale(0.98);
+      background: rgba(239, 68, 68, 0.28);
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -637,16 +656,18 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       background: rgba(18, 14, 36, 0.95);
       border: 1px solid rgba(34, 211, 238, 0.25);
       border-radius: 12px;
       padding: 8px 11px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       margin-bottom: 8px;
       text-align: left;
     }
 
     .entry-strip strong { color: var(--neon-cyan); font-variant-numeric: tabular-nums; }
+    .entry-strip strong.expired { color: var(--amber); }
 
     .confluence-alert {
       margin-top: 8px;
@@ -808,7 +829,7 @@
     }
 
     .history-list {
-      max-height: 270px;
+      max-height: 250px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -876,7 +897,7 @@
         <div class="brand-logo">SIGNAL <span>IA</span></div>
         <div class="hud-status">
           <span class="pulse-beacon"></span>
-          <span>MOTOR IA • V3.11 TODOS LIVE</span>
+          <span>MOTOR IA • V3.12 TODOS LIVE</span>
         </div>
       </div>
       <div class="top-actions">
@@ -992,6 +1013,7 @@
         <button class="close-modal" onclick="closeModal('history-modal')">✕</button>
       </div>
       <div class="winrate-bar" id="winrate-summary"></div>
+      <button type="button" class="danger-btn" id="btn-clear-history" onclick="clearHistoryLog()">🗑 Limpiar bitácora desde cero</button>
       <div class="history-list" id="history-list"></div>
     </div>
   </div>
@@ -1112,7 +1134,14 @@
       const el = document.getElementById("entry-countdown");
       if (!el) return;
 
-      el.textContent = remaining > 0 ? `${remaining}s` : "¡Entrar ahora!";
+      if (remaining > 0) {
+        el.textContent = `${remaining}s`;
+        el.classList.remove("expired");
+      } else {
+        el.textContent = "¡Plazo de entrada terminado!";
+        el.classList.add("expired");
+        return;
+      }
 
       countdownInterval = setInterval(() => {
         const currentEl = document.getElementById("entry-countdown");
@@ -1123,8 +1152,10 @@
         remaining -= 1;
         if (remaining > 0) {
           currentEl.textContent = `${remaining}s`;
+          currentEl.classList.remove("expired");
         } else {
-          currentEl.textContent = "¡Entrar ahora!";
+          currentEl.textContent = "¡Plazo de entrada terminado!";
+          currentEl.classList.add("expired");
           stopEntryCountdown();
         }
       }, 1000);
@@ -1318,10 +1349,27 @@
       });
     }
 
+    function getFilteredAssets() {
+      return ASSETS.filter(a => {
+        const matchSearch = a.symbol.toLowerCase().includes(state.search.toLowerCase());
+        if (!matchSearch) return false;
+        if (state.category === "Favoritos") return state.favorites.includes(a.id);
+        return a.cat === state.category;
+      });
+    }
+
     function updateAnalyzeLabel() {
       const selected = ASSETS.find(a => a.id === state.selectedId) || ASSETS[0];
       const label = document.getElementById("analyze-label");
       if (label) label.textContent = `Analizar ${selected.symbol}`;
+    }
+
+    function syncSelectedToCurrentView() {
+      const visible = getFilteredAssets();
+      if (visible.length && !visible.some(a => a.id === state.selectedId)) {
+        state.selectedId = visible[0].id;
+      }
+      updateAnalyzeLabel();
     }
 
     function selectAsset(id) {
@@ -1392,13 +1440,9 @@
     }
 
     function renderGrid() {
+      syncSelectedToCurrentView();
       const grid = document.getElementById("assets-grid");
-      const filtered = ASSETS.filter(a => {
-        const matchSearch = a.symbol.toLowerCase().includes(state.search.toLowerCase());
-        if (!matchSearch) return false;
-        if (state.category === "Favoritos") return state.favorites.includes(a.id);
-        return a.cat === state.category;
-      });
+      const filtered = getFilteredAssets();
 
       if (!filtered.length) {
         grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--text-dim);padding:24px;font-size:0.86rem;">No hay activos en esta vista.</div>`;
@@ -1637,8 +1681,8 @@
         </div>
 
         <div class="entry-strip">
-          <div>Entrar en la operación en: <strong id="entry-countdown">${sig.entryWaitSecs}s</strong></div>
-          <div>Precio actual: <strong>${formatPrice(asset.price, asset.decimals)}</strong></div>
+          <div>Entrada: <strong id="entry-countdown">${sig.entryWaitSecs}s</strong></div>
+          <div>Precio: <strong>${formatPrice(asset.price, asset.decimals)}</strong></div>
         </div>
 
         ${alertHTML}
@@ -1729,9 +1773,17 @@
       renderHistoryModal();
     }
 
+    function clearHistoryLog() {
+      state.history = [];
+      lastRecordedScan = { key: "", ts: 0 };
+      localStorage.setItem("sig_hist", JSON.stringify(state.history));
+      renderHistoryModal();
+    }
+
     function renderHistoryModal() {
       const list = document.getElementById("history-list");
       const summary = document.getElementById("winrate-summary");
+      const clearBtn = document.getElementById("btn-clear-history");
 
       const wins = state.history.filter(i => i.outcome === "win").length;
       const losses = state.history.filter(i => i.outcome === "loss").length;
@@ -1743,8 +1795,12 @@
         <div style="font-size:0.71rem;color:var(--neon-cyan);">${totalClosed} cerradas</div>
       `;
 
+      if (clearBtn) {
+        clearBtn.style.display = state.history.length ? "block" : "none";
+      }
+
       if (!state.history.length) {
-        list.innerHTML = `<div style="text-align:center;color:var(--text-dim);padding:18px;font-size:0.84rem;">Aún no has generado señales.</div>`;
+        list.innerHTML = `<div style="text-align:center;color:var(--text-dim);padding:18px;font-size:0.84rem;">Bitácora limpia. Genera señales para empezar a medir tu winrate real.</div>`;
         return;
       }
 
@@ -1849,12 +1905,11 @@
         <div><strong>Trader:</strong> ${tgUser.first_name || "Trader"}</div>
         <div><strong>Usuario:</strong> @${tgUser.username || "sin_usuario"}</div>
         <div><strong>ID:</strong> ${tgUser.id || "N/A"}</div>
-        <div><strong>Motor:</strong> Quantum HUD v3.11 • Todos los Activos en LIVE</div>
+        <div><strong>Motor:</strong> Quantum HUD v3.12 • Todos los Activos en LIVE</div>
       `;
       openModal("profile-modal");
     });
 
-    updateAnalyzeLabel();
     updateStrategyLabel();
     renderGrid();
     syncLiveBinanceKlines();
